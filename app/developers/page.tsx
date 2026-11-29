@@ -17,6 +17,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
+import { SystemMap } from "../system-map";
 
 const P = ({ children }: { children: React.ReactNode }) => <Text display="block">{children}</Text>;
 const Note = ({ children }: { children: React.ReactNode }) => <Text type="supporting" color="secondary" display="block">{children}</Text>;
@@ -161,6 +162,13 @@ export default function DevelopersPage() {
           <P>열린영수증의 두 에이전트는 AG-UI 프로토콜 1.0으로 열려 있습니다. AG-UI를 지원하는 클라이언트라면 이 웹앱과 똑같은 방식으로 에이전트를 부를 수 있습니다. 다른 웹앱, 사내 도구, 메신저 봇의 서버에서 영수증 정리와 마감 점검을 그대로 쓸 수 있습니다.</P>
           <Note>이 웹앱의 화면도 아래 예제와 같은 공식 클라이언트(@ag-ui/client의 HttpAgent)로 에이전트를 부릅니다.</Note>
         </VStack>
+
+        <VStack gap={2} id="system">
+          <Heading level={2}>시스템 한눈에 보기</Heading>
+          <P>코드를 읽기 전에 세 장의 그림으로 전체를 잡을 수 있습니다. Job Flow는 누가 무엇을 하고 어디서 처리하는지, Navigation은 화면과 화면 사이의 이동, State는 객체마다 어떤 상태가 있고 무엇이 상태를 바꾸는지를 보여 줍니다.</P>
+          <Note>그림은 lib/system-map.ts 한 파일에서 그리고, 같은 파일을 테스트가 실제 코드와 견줍니다. 코드가 그림과 달라지면 테스트가 실패합니다. 이벤트별 시나리오 전체는 저장소의 tests/SCENARIOS.md에 있습니다.</Note>
+        </VStack>
+        <SystemMap />
 
         <Heading level={2}>1. 엔드포인트</Heading>
         <VStack className="scroll-x wide-table">

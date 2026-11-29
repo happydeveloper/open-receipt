@@ -9,6 +9,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useEffect } from "react";
 import "./landing.css";
+import { SystemMap } from "./system-map";
 import { WaitlistForm } from "./waitlist-form";
 
 // 소스 저장소 주소. 비어 있으면 "소스 코드 받기" 버튼 대신 "공개 준비 중"으로 안내한다.
@@ -269,6 +270,20 @@ export default function Landing() {
             <div className="lp-cta" style={{ marginTop: "var(--spacing-6)" }}>
               <Button label="개발자 안내 보기" href="/developers" />
               <Button label="AG-UI 프로토콜 문서" variant="ghost" href="https://docs.ag-ui.com/" target="_blank" rel="noreferrer" />
+            </div>
+          </div>
+        </section>
+
+        <section id="system">
+          <div className="lp-wrap">
+            <div className="lp-head">
+              <p className="lp-eyebrow">개발자를 위한 구조도</p>
+              <h2>세 장의 그림으로 전체를 봅니다</h2>
+              <p className="lp-sub">누가 무엇을 하고 어디서 처리하는지(Job Flow), 화면이 어떻게 이어지는지(Navigation), 객체마다 어떤 상태가 있고 무엇이 상태를 바꾸는지(State)를 그렸습니다. 같은 그림을 테스트가 실제 코드와 견주므로, 코드가 그림과 달라지면 테스트가 실패합니다.</p>
+            </div>
+            <SystemMap />
+            <div className="lp-cta" style={{ marginTop: "var(--spacing-6)" }}>
+              <Button label="개발자 안내에서 이어 보기" href="/developers#system" />
             </div>
           </div>
         </section>

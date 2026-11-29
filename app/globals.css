@@ -23,6 +23,9 @@ body { background: var(--color-background-body); word-break: keep-all; overflow-
 @media (prefers-reduced-motion: reduce) { .log li.run::before { animation: none; } }
 .req { white-space: pre-wrap; }
 .scroll-x { overflow-x: auto; }
+/* 구조도 캔버스: 그림은 제 크기로 그리고, 좁으면 옆으로 밀어 본다. */
+.diagram-canvas { border: 1px solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-body); }
+.diagram-canvas svg { display: block; flex: none; font-family: inherit; }
 .wide-table > * { min-width: 680px; }
 @media print { .noprint { display: none !important; } .app { border: 0; max-width: none !important; } .app-bar { position: static; } }
 .receipt-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); align-items: start; }

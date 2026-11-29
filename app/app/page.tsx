@@ -64,7 +64,7 @@ import { addSpace, describeSpace, dropSpace, loadSpaces, newSlot, openSpace, sav
 import { inviteCode, isLocked, newLockedWorkspace, newWorkspace, parseInvite, passwordProblem, unlockInvite, viewCode, viewerWorkspace, type Workspace } from "@/lib/sync-crypto";
 import { keepLocalEdits, touchChanged } from "@/lib/sync-merge";
 import { appChunks, FRESH_KEY, freshUrl, isStale, justRetried } from "@/lib/fresh";
-import { approvalBlock, approveExpense, attachEvidence, confirmExpense, returnExpense, detachEvidence, duplicateIds, evidenceMissing, findDuplicates, missingFields, needsAttention, newExpense, openItems, reconfirmExpense, withStatus, type Actor } from "@/lib/status";
+import { approvalBlock, approveExpense, attachEvidence, confirmExpense, returnExpense, detachEvidence, duplicateIds, evidenceMissing, findDuplicates, missingFields, needsAttention, newExpense, openItems, reconfirmExpense, reopenForEdit, withStatus, type Actor } from "@/lib/status";
 import { hydrateImages, loadExpenses, resetToSeed, saveExpenses, STORAGE_KEY } from "@/lib/storage";
 import { PAYMENT_LABEL, STATUS_LABEL, type ChecklistItem, type Expense, type PaymentMethod, type Source, type Status } from "@/lib/types";
 
@@ -1026,7 +1026,7 @@ export default function Home() {
   function editExisting(e: Expense) {
     if (lockOf(e.project)) return setToast(lockOf(e.project));
     // 고치면 다시 승인받아야 한다.
-    setCur({ ...e, approvedBy: undefined, approvedAt: undefined, confirmed: false });
+    setCur(reopenForEdit(e));
     setEditing(false); setPhase("idle"); setGuide({ checklist: e.guidance?.checklist ?? [], sources: e.guidance?.sources ?? [] });
     setStep("edit"); go("add");
   }

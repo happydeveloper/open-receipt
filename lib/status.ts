@@ -115,6 +115,11 @@ export function returnExpense(e: Expense, by: string, reason: string, at: string
   return addLog(withStatus({ ...e, confirmed: false, returned: { by, reason: why, at } }), by, `되돌렸습니다. 사유: ${why}`, at);
 }
 
+/** 기록을 고치려고 다시 연다. 확정과 승인이 풀리므로 고친 뒤 다시 확정하고 승인받아야 한다. */
+export function reopenForEdit(e: Expense): Expense {
+  return withStatus({ ...e, approvedBy: undefined, approvedAt: undefined, confirmed: false });
+}
+
 /** 이력은 최근 20줄만 남긴다. */
 export function addLog(e: Expense, by: string, text: string, at: string = new Date().toISOString()): Expense {
   return { ...e, log: [...(e.log ?? []), { at, by, text }].slice(-20) };

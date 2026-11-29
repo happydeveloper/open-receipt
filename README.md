@@ -139,6 +139,10 @@ npm run test:live   # 실제 Liner 호출로 전체 흐름. 개발 서버와 LIN
 
 배포본을 대상으로 돌리려면 `BASE_URL=https://open-receipt-six.vercel.app`을 앞에 붙입니다.
 
+### 구조도와 테스트 시나리오
+
+잡플로우, 화면 이동, 객체별 상태도 11개가 `lib/system-map.ts` 한 파일에 데이터로 들어 있습니다. 개발자 안내(`/developers#system`)와 소개 페이지(`/#system`)가 이 파일로 그림을 그리고, `tests/machines.test.ts`와 `e2e/system.spec.ts`가 같은 파일을 실제 코드·화면과 견줍니다. 그림의 전이나 (상태, 이벤트) 칸 하나라도 시나리오가 없으면 테스트가 실패합니다. 이벤트별 시나리오 목록은 [tests/SCENARIOS.md](tests/SCENARIOS.md)에 상태도와 함께 자동으로 만들어집니다(`UPDATE_SCENARIOS=1 npm test`). `npm run test:repeat`은 단위 테스트를 열 번 되풀이합니다.
+
 ## 데이터와 한계
 
 - 모든 인물·단체·거래·영수증(`public/demo-receipt.png`)은 시연용 가상 데이터입니다.
