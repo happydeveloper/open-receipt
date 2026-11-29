@@ -4,9 +4,9 @@
 
 | | |
 | --- | --- |
-| 써 보기 | https://open-receipt-six.vercel.app/app (설치·가입 없음. **데모 데이터 불러오기**를 누르면 가상 자료로 둘러볼 수 있습니다) |
-| 소개 | https://open-receipt-six.vercel.app |
-| 사용 안내 | https://open-receipt-six.vercel.app/guide (등록자·승인자·후원자가 화면을 보고 따라 하는 방법) |
+| 써 보기 | https://open-receipt.org/app (설치·가입 없음. **데모 데이터 불러오기**를 누르면 가상 자료로 둘러볼 수 있습니다) |
+| 소개 | https://open-receipt.org |
+| 사용 안내 | https://open-receipt.org/guide (등록자·승인자·후원자가 화면을 보고 따라 하는 방법) |
 | 시연 영상 | https://youtu.be/fnz0AhQ4IRE (3분 19초) |
 
 ## 왜 만들었나
@@ -25,7 +25,7 @@
 
 그림을 누르면 유튜브에서 열립니다: https://youtu.be/fnz0AhQ4IRE
 
-같은 영상을 [소개 페이지](https://open-receipt-six.vercel.app/#demo)에서도 볼 수 있습니다. 만드는 방법은 `video/PLAN.md`에 있습니다.
+같은 영상을 [소개 페이지](https://open-receipt.org/#demo)에서도 볼 수 있습니다. 만드는 방법은 `video/PLAN.md`에 있습니다.
 
 ## 실행 방법
 
@@ -41,7 +41,7 @@ npm run dev                  # http://localhost:3000
 
 브라우저에서 http://localhost:3000 을 열면 소개 페이지가, http://localhost:3000/app 을 열면 앱이 나옵니다. 앱에서 **데모 데이터 불러오기**를 누르면 가상 단체와 가상 영수증으로 바로 써 볼 수 있습니다.
 
-API 키는 서버(`lib/liner.ts`)에서만 읽습니다. 키가 없어도 앱은 열리고 직접 입력으로 쓸 수 있습니다. 설치 없이 써 보려면 배포본(https://open-receipt-six.vercel.app/app)을 여세요.
+API 키는 서버(`lib/liner.ts`)에서만 읽습니다. 키가 없어도 앱은 열리고 직접 입력으로 쓸 수 있습니다. 설치 없이 써 보려면 배포본(https://open-receipt.org/app)을 여세요.
 
 | 환경 변수 | 필요 | 내용 |
 | --- | --- | --- |
@@ -104,7 +104,7 @@ Vercel에 올리는 경우: 저장소를 Vercel 프로젝트로 가져오고, �
 | [docs/INTERNALS.md](docs/INTERNALS.md) | 에이전트의 도구와 안전장치, AG-UI 연동, 동기화 구조, 서명 원장 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 코드 구조, 자료가 흐르는 길, 지키는 약속, 고칠 때 볼 곳 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 실행과 테스트, 기여할 때 지킬 것 |
-| [개발자 안내](https://open-receipt-six.vercel.app/developers) | 다른 서비스에서 에이전트를 부르는 방법과 예제 |
+| [개발자 안내](https://open-receipt.org/developers) | 다른 서비스에서 에이전트를 부르는 방법과 예제 |
 
 ## 저장소 구성
 
@@ -137,7 +137,7 @@ npm run test:e2e    # 브라우저 흐름 32개: 시연, 참여해도 기록이 
 npm run test:live   # 실제 Liner 호출로 전체 흐름. 개발 서버와 LINER_API_KEY, 크레딧 필요
 ```
 
-배포본을 대상으로 돌리려면 `BASE_URL=https://open-receipt-six.vercel.app`을 앞에 붙입니다.
+배포본을 대상으로 돌리려면 `BASE_URL=https://open-receipt.org`을 앞에 붙입니다.
 
 ### 구조도와 테스트 시나리오
 

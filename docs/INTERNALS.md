@@ -53,12 +53,12 @@ RUN_FINISHED | RUN_ERROR
 
 서버는 실행 사이에 아무것도 저장하지 않습니다. 대화는 `messages`에, 기록과 검색 출처는 `state`에 실려 옵니다. 영수증 이미지는 user 메시지의 `image` 파트(base64)로 보냅니다. 실행 전 오류(형식 오류, 허용되지 않는 이미지)는 HTTP 400으로, 실행 중 오류는 스트림 안의 `RUN_ERROR`로 알립니다.
 
-다른 출처의 브라우저에서도 부를 수 있도록 세 엔드포인트의 CORS를 열어 두었습니다. `HttpAgent` 예제, 상태 구조, 질문 받고 답하는 방법은 앱의 [개발자 안내](https://open-receipt-six.vercel.app/developers) 페이지(`app/developers/page.tsx`)에 있습니다. 인증이 없는 시연용 엔드포인트이므로 실서비스에 붙이려면 자신의 Liner 키로 직접 배포하세요. 한 주소에서 10분에 80번, 하루 400번을 넘거나 전체 호출이 하루 3,000번을 넘으면 `429`와 `Retry-After`로 거절합니다(`lib/rate-limit.ts`). 횟수를 서버 인스턴스 메모리에 두는 안전장치여서 정확한 상한은 아닙니다.
+다른 출처의 브라우저에서도 부를 수 있도록 세 엔드포인트의 CORS를 열어 두었습니다. `HttpAgent` 예제, 상태 구조, 질문 받고 답하는 방법은 앱의 [개발자 안내](https://open-receipt.org/developers) 페이지(`app/developers/page.tsx`)에 있습니다. 인증이 없는 시연용 엔드포인트이므로 실서비스에 붙이려면 자신의 Liner 키로 직접 배포하세요. 한 주소에서 10분에 80번, 하루 400번을 넘거나 전체 호출이 하루 3,000번을 넘으면 `429`와 `Retry-After`로 거절합니다(`lib/rate-limit.ts`). 횟수를 서버 인스턴스 메모리에 두는 안전장치여서 정확한 상한은 아닙니다.
 
 직접 호출 예:
 
 ```bash
-curl -N https://open-receipt-six.vercel.app/api/agent/expense \
+curl -N https://open-receipt.org/api/agent/expense \
   -H "Content-Type: application/json" -H "Accept: text/event-stream" \
   -d '{"threadId":"t1","runId":"r1","messages":[{"id":"u1","role":"user","content":"11월 18일 워크숍 다과 26,400원 개인 카드로 결제"}],"tools":[],"context":[],"state":{"record":{},"evidence":{"kind":"none"}}}'
 ```

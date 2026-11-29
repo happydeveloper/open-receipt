@@ -2,7 +2,7 @@
 import { expect, test } from "@playwright/test";
 
 // 실제 Liner API를 거치는 흐름. LIVE=1일 때만 실행한다 (크레딧 사용).
-//   LIVE=1 BASE_URL=https://open-receipt-six.vercel.app npx playwright test e2e/live.spec.ts
+//   LIVE=1 BASE_URL=https://open-receipt.org npx playwright test e2e/live.spec.ts
 test.skip(!process.env.LIVE, "LIVE=1일 때만 실행");
 
 test("실제 Liner 연동: 영수증 → 지출 에이전트 → 확정 → 마감 점검 에이전트 → 결산보고서", async ({ page }) => {

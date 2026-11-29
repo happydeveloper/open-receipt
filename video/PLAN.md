@@ -13,7 +13,7 @@
 
 | 요소 | 내용 |
 | --- | --- |
-| 화면 | 운영 주소(https://open-receipt-six.vercel.app)의 앱을 휴대폰 크기 브라우저로 열어 녹화한 것. 세 기기(등록자, 승인자, 후원자)를 따로 녹화 |
+| 화면 | 운영 주소(https://open-receipt.org)의 앱을 휴대폰 크기 브라우저로 열어 녹화한 것. 세 기기(등록자, 승인자, 후원자)를 따로 녹화 |
 | 에이전트 응답 | 가짜가 아니라 실제 Liner API가 돌려준 결과. 기다리는 구간은 빠르게 돌리고 "빠르게 감기" 표시를 띄움 |
 | 자료 | 단체, 사람, 영수증, 거래명세서 모두 가상 자료 |
 | 안내 캐릭터 | 프레이미. 영수증을 끼운 액자 모양으로, 이 영상을 위해 새로 그린 그림(`src/Framey.tsx`) |
@@ -60,7 +60,7 @@
 
 1. **대본**: `script.json`에 장면마다 누구의 화면인지와 문장을 적는다.
 2. **내레이션**: `EDGE_TTS=<edge-tts 실행 파일> node video/tts.mjs`. 음성 서버가 느릴 때가 있어, 만든 문장은 `raw/tts-cache/`에 두고 이어서 만든다. 문장마다 음성 파일을 만들고 길이를 잰다(`raw/durations.json`).
-3. **녹화**: `RECORD_VIDEO=1 BASE_URL=https://open-receipt-six.vercel.app npx playwright test e2e/video-record.spec.ts`. 대본 순서대로 실제 앱을 조작하며 세 기기 화면을 녹화한다. 장면마다 내레이션이 끝날 때까지 화면을 붙잡아 두고, 장면의 시작과 끝 시각을 `raw/timeline.json`에 적는다. 실제 Liner를 부르므로 크레딧을 쓰고 5분쯤 걸린다.
+3. **녹화**: `RECORD_VIDEO=1 BASE_URL=https://open-receipt.org npx playwright test e2e/video-record.spec.ts`. 대본 순서대로 실제 앱을 조작하며 세 기기 화면을 녹화한다. 장면마다 내레이션이 끝날 때까지 화면을 붙잡아 두고, 장면의 시작과 끝 시각을 `raw/timeline.json`에 적는다. 실제 Liner를 부르므로 크레딧을 쓰고 5분쯤 걸린다.
 4. **변환**: 녹화본(webm)을 편집용 MP4로 바꿔 `public/clips/`에 둔다.
    `ffmpeg -i raw/submitter.webm -vf "crop=450:900:0:0,fps=30,scale=496:992:flags=lanczos" -c:v libx264 -crf 16 -pix_fmt yuv420p -an public/clips/submitter.mp4` (approver, sponsor도 같은 방법)
 5. **인코딩**: `node video/build.mjs`. 대본, 내레이션 길이, 장면 시각을 합쳐 편집 목록(`raw/edl.json`)을 만들고 Remotion으로 `out/open-receipt-demo.mp4`를 만든다. 5분을 넘으면 멈춘다.

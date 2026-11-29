@@ -2,7 +2,7 @@
 /**
  * 시연 영상용 화면 녹화. RECORD_VIDEO=1일 때만 실행 (실제 Liner 호출, 크레딧 사용).
  *   node video/tts.mjs                                   # 내레이션 음성과 길이
- *   RECORD_VIDEO=1 BASE_URL=https://open-receipt-six.vercel.app npx playwright test e2e/video-record.spec.ts
+ *   RECORD_VIDEO=1 BASE_URL=https://open-receipt.org npx playwright test e2e/video-record.spec.ts
  *
  * 등록자, 승인자, 후원자 세 기기의 화면을 따로 녹화하고, 대본(video/script.json)의 문장마다
  * 그 장면이 영상의 몇 초부터 몇 초까지인지를 video/raw/timeline.json에 적는다.

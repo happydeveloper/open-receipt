@@ -119,7 +119,7 @@ const stateRows: { key: string; who: string; desc: string }[] = [
 ];
 
 export default function DevelopersPage() {
-  const [base, setBase] = useState("https://open-receipt-six.vercel.app");
+  const [base, setBase] = useState("https://open-receipt.org");
   const [memo, setMemo] = useState("11월 18일 워크숍 다과 26,400원 개인 카드로 결제");
   const [log, setLog] = useState<string[]>([]);
   const [result, setResult] = useState("");

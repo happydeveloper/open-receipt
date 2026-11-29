@@ -36,7 +36,7 @@ const HEADLINE: Record<string, [string, string]> = {
   n0: ["행사가 끝나면 시작되는 일", "흩어진 영수증, 다시 묻는 목적, 밤새는 정산"],
   n1: ["열린영수증", "작은 단체를 위한 정산 에이전트 · Liner API로 동작"],
   n8: ["Liner API로 움직입니다", "Liner Model API  ·  Liner Search API"],
-  n9: ["준비는 에이전트가, 결정은 사람이", "open-receipt-six.vercel.app"],
+  n9: ["준비는 에이전트가, 결정은 사람이", "open-receipt.org"],
 };
 
 const Bubble = ({ text, local }: { text: string; local: number }) => {
