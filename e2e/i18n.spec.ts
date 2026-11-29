@@ -52,7 +52,7 @@ test("다국어: 소개 페이지를 영어로 보고, 언어 고르기로 한�
 
 test("다국어: /ko로 들어오면 언어가 붙지 않은 주소로 보낸다", async ({ page }) => {
   await page.goto("/ko");
-  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
   await page.goto("/ko/guide");
   await expect(page).toHaveURL(/\/guide$/);
 });
