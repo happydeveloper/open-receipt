@@ -63,6 +63,7 @@ import { deviceMasked as allMasked, deviceOriginals as allOriginals } from "@/li
 import { addSpace, describeSpace, dropSpace, loadSpaces, newSlot, openSpace, saveSpaces, scopedBag, scopedKV, SPACE_MAX, spaceOfWorkspace, wipeSpace, type SpaceInfo } from "@/lib/spaces";
 import { inviteCode, isLocked, newLockedWorkspace, newWorkspace, parseInvite, passwordProblem, unlockInvite, viewCode, viewerWorkspace, type Workspace } from "@/lib/sync-crypto";
 import { keepLocalEdits, touchChanged } from "@/lib/sync-merge";
+import { appChunks, FRESH_KEY, freshUrl, isStale, justRetried } from "@/lib/fresh";
 import { approvalBlock, approveExpense, attachEvidence, confirmExpense, returnExpense, detachEvidence, duplicateIds, evidenceMissing, findDuplicates, missingFields, needsAttention, newExpense, openItems, reconfirmExpense, withStatus, type Actor } from "@/lib/status";
 import { hydrateImages, loadExpenses, resetToSeed, saveExpenses, STORAGE_KEY } from "@/lib/storage";
 import { PAYMENT_LABEL, STATUS_LABEL, type ChecklistItem, type Expense, type PaymentMethod, type Source, type Status } from "@/lib/types";
@@ -314,6 +315,8 @@ export default function Home() {
   const [confirmDrop, setConfirmDrop] = useState<string | null>(null);
   const [spaceNote, setSpaceNote] = useState("");
   const [spaceTick, setSpaceTick] = useState(0);
+  /** 서버에는 새 화면이 있는데 이 브라우저가 예전 화면을 보여 주고 있는지 (lib/fresh.ts) */
+  const [staleScreen, setStaleScreen] = useState(false);
   /** 더 만든 공간을 시작할 때: 여러 사람과 함께 쓸지 (초대 링크를 바로 만든다), 혼자 쓸지 */
   const [startShared, setStartShared] = useState("shared");
   /** 설정에서 만든 사업별·거래처별 공유 링크 */
@@ -859,6 +862,50 @@ export default function Home() {
   };
   const boxOf = (a: { x: number; y: number }, b: { x: number; y: number }): Box => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(a.x - b.x), h: Math.abs(a.y - b.y) });
 
+  /* ---------- 예전 화면이면 새 화면으로 다시 연다 ---------- */
+  // 메신저 안의 브라우저(카카오톡 등)는 받아 둔 화면을 그대로 다시 보여 주곤 해서, 배포한 뒤에도 예전 코드가 돈다.
+  // 열 때, 다시 돌아왔을 때, 그리고 5분마다 서버의 화면과 견준다.
+  useEffect(() => {
+    let alive = true;
+    // 다시 열 때 주소에 붙인 표식은 지운다 (초대 링크는 그대로 둔다).
+    if (/[?&]v=\d+/.test(window.location.search)) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    // 이 화면이 불러온 코드 파일: 화면에 적힌 것과, 브라우저가 실제로 받은 것을 모두 본다.
+    const loaded = () => appChunks([...[...document.scripts].map((x) => x.src), ...performance.getEntriesByType("resource").map((x) => x.name)], window.location.pathname);
+    const check = async () => {
+      const mine = loaded();
+      if (!mine.length || document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch(`${window.location.pathname}?fresh=${Date.now()}`, { cache: "no-store", headers: { Accept: "text/html" } });
+        if (res.ok && alive && isStale(mine, await res.text())) setStaleScreen(true);
+      } catch { /* 연결이 없으면 다음에 다시 본다 */ }
+    };
+    void check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    const t = setInterval(check, 5 * 60_000);
+    return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", check); window.removeEventListener("pageshow", check); };
+  }, []);
+  /** 캐시에 걸리지 않는 주소로 다시 연다. 기록은 기기에 저장되어 있어 그대로다. */
+  const reloadFresh = () => {
+    try { window.sessionStorage.setItem(FRESH_KEY, String(Date.now())); } catch { /* 적지 못해도 다시 연다 */ }
+    window.location.replace(freshUrl(window.location.pathname, window.location.hash, Date.now()));
+  };
+  useEffect(() => {
+    // 무언가 적고 있을 때는 끼어들지 않는다. 목록이나 첫 화면에 있을 때만 저절로 다시 연다.
+    if (!staleScreen || !ready || syncing || !(view === "list" || view === "intro")) return;
+    let last: string | null = null;
+    try { last = window.sessionStorage.getItem(FRESH_KEY); } catch { /* 읽지 못하면 처음으로 본다 */ }
+    if (justRetried(last, Date.now())) return; // 방금 다시 열었는데도 예전 화면이다. 또 열지 않고 아래 안내를 보인다
+    reloadFresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [staleScreen, ready, syncing, view]);
+  const staleBanner = staleScreen ? (
+    <VStack gap={2} data-testid="stale-screen">
+      <Banner status="warning" title="예전 화면이 떠 있습니다" description="새 버전이 나왔는데 이 브라우저가 예전 화면을 보여 주고 있습니다. 그대로 쓰면 다른 사람과 기록이 제대로 맞지 않을 수 있습니다. 기록은 이 기기에 그대로 있습니다." />
+      <Sub label="새 화면으로 다시 열기" onClick={reloadFresh} />
+    </VStack>
+  ) : null;
+
   /* ---------- 공간 (한 기기에서 여러 장부) ---------- */
   const spaceRows: SpaceInfo[] = useMemo(
     () => (ready && (view === "settings" || view === "intro" || view === "list") ? loadSpaces(window.localStorage).list.map((x) => describeSpace(window.localStorage, x.slot)) : []),
@@ -1243,6 +1290,7 @@ export default function Home() {
               : "참여하면 이 단체의 지출 기록을 이 기기에서도 보고, 올리고, 승인할 수 있습니다. 기록은 암호화되어 오가며 초대 링크를 가진 사람만 볼 수 있습니다."}</Text>
           </VStack>
           {err ? <Banner status="error" title={err} /> : null}
+          {staleBanner}
           {list.length > 0 || meta.ws ? (
             <VStack gap={2} data-testid="join-merge">
               <Banner status="warning" title={list.length > 0 ? `이 기기에 있던 기록 ${list.length}건도 단체 공간에 합쳐집니다.` : "지금 연결된 단체 공간 대신 이 단체 공간에 연결됩니다."}
@@ -1714,6 +1762,7 @@ export default function Home() {
             ) : null}
             {mine.length === 0 ? <Note>이 사업에는 아직 기록이 없습니다.</Note> : shown.length === 0 ? <Note>찾는 기록이 없습니다.</Note> : <Rows items={shown} onOpen={openDetail} dup={dupIds} who={!!meta.ws} />}
             {toast ? <Banner status="info" title={toast} /> : null}
+            {staleBanner}
             {!meta.ws && backupAdvice(list, lastBackupAt) ? (
               <VStack gap={2} data-testid="backup-advice">
                 <Banner status="warning" title="백업해 두세요" description={backupAdvice(list, lastBackupAt)} />
