@@ -97,6 +97,16 @@ curl -N https://open-receipt.org/api/agent/expense \
 
 ## 소개 페이지와 출시 알림
 
-첫 화면(`/`, `app/page.tsx`)은 취지와 사용법을 실제 앱 화면으로 설명하는 소개 페이지입니다. 화면 사진은 `SHOTS_LANDING=1 npx playwright test e2e/landing-shots.spec.ts`로 실제 앱을 브라우저에서 캡처해 `public/landing/`에 만듭니다.
+첫 화면(`/`, `app/landing-view.tsx`)은 취지와 사용법을 실제 앱 화면으로 설명하는 소개 페이지입니다. 화면 사진은 `SHOTS_LANDING=1 npx playwright test e2e/landing-shots.spec.ts`로 실제 앱을 브라우저에서 캡처해 `public/landing/`에 만듭니다.
+
+### 여러 언어
+
+소개 페이지와 사용 안내는 한국어와 영어로 나옵니다. 한국어가 기본이라 주소에 언어가 붙지 않고(`/`, `/guide`), 영어는 앞에 붙습니다(`/en`, `/en/guide`). `/ko`로 들어오면 붙지 않은 주소로 보냅니다.
+
+- 문장은 화면 파일이 아니라 `lib/copy/`의 언어별 파일에 있습니다. 영어 파일은 한국어 파일의 모양을 형식으로 받아, 문장이 빠지면 형식 검사에서 걸립니다. 목록 길이와 사진 이름이 어긋나는 것은 `tests/i18n.test.ts`가 잡습니다.
+- 페이지마다 언어별 주소를 `hreflang`으로 알립니다(`lib/i18n.ts`의 `localeAlternates`). 온전한 주소가 필요해 `NEXT_PUBLIC_SITE_URL`(없으면 Vercel 운영 주소)을 씁니다.
+- 바탕 틀(`app/layout.tsx`)은 모든 페이지가 함께 써서 `<html lang="ko">`로 고정입니다. 영어 페이지는 본문 전체에 `lang="en"`을 붙이고, 화면이 뜬 뒤 문서의 `lang`도 맞춥니다(`app/lang-switch.tsx`).
+- 앱(`/app`), 개발자 안내, 처리방침, 시연 영상, 화면 사진은 한국어뿐입니다. 영어 페이지는 그 사실을 알리고, 사용 안내에서는 단추를 화면에 보이는 한국어 이름 그대로 적은 뒤 괄호 안에 뜻을 붙입니다.
+- 언어를 더하는 순서는 `lib/i18n.ts` 머리에 있습니다.
 
 페이지 끝에서 정식 출시 알림을 신청받습니다(`lib/waitlist.ts`, `app/api/waitlist/`). 이메일은 동의를 받은 뒤 비공개 저장소에 저장하고, 출시 안내에만 씁니다. 같은 페이지에서 신청을 취소하면 바로 삭제합니다.

@@ -17,7 +17,7 @@ test("보안 헤더: 주요 화면에서 내용 보안 정책 위반이 없다",
   const csp = res?.headers()["content-security-policy"] ?? "";
   expect(csp).toContain("frame-ancestors 'none'");
   expect(res?.headers()["referrer-policy"]).toBe("no-referrer");
-  for (const path of ["/guide", "/developers", "/v", "/r", "/app"]) { await page.goto(path); await page.waitForLoadState("networkidle"); }
+  for (const path of ["/guide", "/developers", "/privacy", "/terms", "/v", "/r", "/app"]) { await page.goto(path); await page.waitForLoadState("networkidle"); }
 
   // 앱: 데모 불러오기, 결산보고서
   await page.getByRole("button", { name: "데모 데이터 불러오기" }).click();

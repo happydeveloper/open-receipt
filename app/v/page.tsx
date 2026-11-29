@@ -18,6 +18,7 @@ import { won } from "@/lib/report";
 import type { ViewBundle } from "@/lib/sponsor-view";
 import { decryptText, parseViewCode, type Workspace } from "@/lib/sync-crypto";
 import { ReceiptGallery } from "../receipts";
+import { LegalLinks } from "../legal";
 import { ProofCard, ReportBody } from "../report-view";
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ok"; bundle: ViewBundle; viewer: Workspace };
@@ -93,6 +94,7 @@ export default function SponsorViewPage() {
           </> : null}
         </> : null}
       </VStack>
+      <LegalLinks />
     </VStack>
   );
 }

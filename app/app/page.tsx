@@ -49,6 +49,7 @@ import { isPdf, PDF_MAX_PAGES, pdfToImages } from "@/lib/pdf";
 import { fitWithin, maskText, type Box } from "@/lib/mask";
 import { ATTACH_LABELS, mapPhotos, MAX_PHOTO_CHARS, newAttachmentId, photoKey, slotsOf } from "@/lib/photos";
 import { buildReport, buildVendorReport, reportPhotos, reportToHtml, vendorOf, vendorsOf, won } from "@/lib/report";
+import { LegalLinks } from "../legal";
 import { ReceiptGallery } from "../receipts";
 import { ReportBody } from "../report-view";
 import { DEMO_PROJECT } from "@/lib/seed";
@@ -228,6 +229,7 @@ function Frame({ title, side, wide, children }: { title: string; side?: string; 
         {side ? <Text type="supporting" color="secondary">{side}</Text> : null}
       </HStack>
       <VStack gap={4} padding={4} className="grow">{children}</VStack>
+      <LegalLinks />
     </VStack>
   );
 }

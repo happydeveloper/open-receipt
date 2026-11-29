@@ -13,6 +13,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
 import { decodeShare, type SharedReport } from "@/lib/share";
+import { LegalLinks } from "../legal";
 import { ProofCard, ReportBody } from "../report-view";
 
 /** 공유 링크로 연 결산보고서 (읽기 전용). 내용은 링크의 # 뒤에 담겨 있고 서버에는 저장되지 않는다. */
@@ -48,6 +49,7 @@ export default function SharedReportPage() {
           </HStack>
         </> : null}
       </VStack>
+      <LegalLinks />
     </VStack>
   );
 }

@@ -17,6 +17,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
+import { LegalLinks } from "../legal";
 import { SystemMap } from "../system-map";
 
 const P = ({ children }: { children: React.ReactNode }) => <Text display="block">{children}</Text>;
@@ -243,6 +244,7 @@ export default function DevelopersPage() {
           <Button label="Liner 개발자 문서" href="https://liner.com/ko/developers/docs" target="_blank" rel="noreferrer" />
         </HStack>
       </VStack>
+      <LegalLinks />
     </VStack>
   );
 }

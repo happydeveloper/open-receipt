@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * 사용 안내의 영어 문장. 모양은 guide.ko.ts를 따른다.
+ * 앱 화면은 아직 한국어뿐이라, 눌러야 할 단추는 화면에 보이는 한국어 이름을 그대로 적고 괄호 안에 뜻을 붙인다.
+ */
+import type { GuideCopy } from "./guide.ko";
+
+export const guideEn: GuideCopy = {
+  meta: { title: "Open Receipt user guide", description: "How submitters, approvers and sponsors go from uploading receipts to approval and sharing the settlement report, step by step." },
+  brand: "Open Receipt",
+  langLabel: "Language",
+  appNotice: "The app is in Korean for now. Buttons are written here as they appear on screen, with the meaning in brackets.",
+  cta: "Try it now",
+  hero: {
+    eyebrow: "User guide",
+    title: "Look at the screen and follow along",
+    lead: "From uploading a receipt to approval and sharing the settlement report, shown in order. You can pick your role and read only that part. Tap wherever you see the red outline.",
+    seeSteps: "See {n} steps",
+    flowTitle: "The whole sequence",
+    note: "Every screen was captured from the real app at phone size. The group, receipts and invoices shown are sample data.",
+  },
+  needLabel: "You need",
+  stepNo: "{name} {i} / {n}",
+  next: "Next: {label}",
+  roles: [
+    {
+      id: "submitter",
+      heading: "What the submitter does",
+      guideLabel: "Submitter guide",
+      name: "Submitter",
+      who: "Treasurer or finance lead",
+      summary: "Uploads receipts, gets them approved, then sends out the settlement report.",
+      need: "A web browser on a phone or computer, and photos of your receipts. No sign-up and nothing to install.",
+      steps: [
+        { shot: "r01-start", title: "Enter your group's details and start", todo: ["Open the app.", "Enter the group name, your name, the approver, and the name of your first project or event.", "Tap \"시작하기\" (Start)."], tip: "To look around first, tap \"데모 데이터 불러오기\" (Load demo data). It contains a sample group and sample expenses.", alt: "The start screen with fields for the group name, your name, the approver and the first project. The Start button is outlined." },
+        { shot: "r02-add", title: "Tap \"+ 지출 추가\" (Add expense)", todo: ["On the expense list, tap \"+ 지출 추가\" (Add expense)."], tip: "If you have several receipts, \"영수증 여러 장 올리기\" (Upload several receipts) takes them all at once.", alt: "The expense list. The Add expense button is outlined." },
+        { shot: "r03-upload", title: "Choose the receipt photo", todo: ["Tap \"사진 선택\" (Choose photo) and pick the receipt photo.", "Add a note if you have something to say. (e.g. bought snacks)", "Tap \"다음: 가릴 부분 확인\" (Next: check what to mask)."], tip: "If there is no receipt, tap \"영수증이 없어요\" (I have no receipt) and write the reason.", alt: "The screen after a receipt photo is added. The Next button is outlined." },
+        { shot: "r04-mask", title: "Mask names and card numbers", todo: ["Drag a finger over the parts of the photo you want to hide.", "If you painted the wrong spot, tap \"되돌리기\" (Undo).", "Tap \"에이전트에게 맡기기\" (Hand over to the agent)."], tip: "The AI and sponsors see only the masked photo. The original can be seen only by the submitter and the approver.", alt: "A receipt with the buyer's name painted out in black. The Hand over to the agent button is outlined." },
+        { shot: "r05-ask", title: "Answer only what the agent asks", todo: ["The agent reads the date, amount and shop and fills them in. Just wait.", "When it asks what a photo cannot tell (what the purchase was for, who paid), type the answer.", "Tap \"답하고 계속\" (Answer and continue)."], tip: "If you do not know, leave it blank and move on. You can edit it later.", alt: "The agent's actions listed in order, with a question card asking about the purpose and the payer." },
+        { shot: "r06-confirm", title: "Check the content and tap \"내용 확정\" (Confirm)", todo: ["Read through the organized content. Fix anything wrong with \"수정\" (Edit).", "\"확인할 자료\" (Documents to check) lists what to prepare, with sources.", "If it is right, tap \"내용 확정\" (Confirm)."], tip: "Confirming is done by a person. The agent does not confirm for you.", alt: "A one-line summary, the evidence bundle and the documents to check. The Confirm button is outlined." },
+        { shot: "r07-saved", title: "Attach the invoice if there is one", todo: ["The expense is saved. If it was an online purchase with an invoice or order history, tap \"거래명세서 등 자료 붙이기\" (Attach an invoice or other document).", "If not, go on to \"검토 목록 보기\" (See the review list)."], alt: "The saved screen. The Attach an invoice or other document button is outlined." },
+        { shot: "r08-attach", title: "Choose the document photo and tap \"이 지출에 붙이기\" (Attach to this expense)", todo: ["Choose the kind of document (invoice, order history, transfer confirmation and so on).", "Tap \"사진 선택\" (Choose photo) and pick a photo or screenshot of the document.", "Drag to mask names and addresses.", "Tap \"이 지출에 붙이기\" (Attach to this expense)."], tip: "No new expense is created. The receipt and the invoice are bundled as one expense, and the amount stays the same.", alt: "An invoice photo with the recipient's address masked. The Attach to this expense button is outlined." },
+        { shot: "r09-bundle", title: "Check that the documents are bundled into one expense", todo: ["The expense detail shows the receipt and the invoice together.", "Under \"함께 묶은 자료\" (Bundled documents) you can attach more or detach."], alt: "The Bundled documents card on the expense detail screen, with an invoice attached." },
+        { shot: "g01-bulk", title: "Upload several papers at once", todo: ["On the expense list, tap \"영수증 여러 장 올리기\" (Upload several receipts).", "Pick all the card slips, invoices and order screenshots. It is fine if papers of the same purchase are mixed in.", "Tap \"에이전트에게 맡기기\" (Hand over to the agent)."], tip: "You can upload up to 30 at a time. If a name or card number is visible, mask it first with \"가리기\" (Mask).", alt: "The bulk upload screen with four items waiting: a card slip, an invoice, an order screen and a printed receipt." },
+        { shot: "g02-group", title: "For papers of the same purchase, tap \"한 건으로 합치기\" (Merge into one)", todo: ["After reading the papers, the agent finds those that belong to one payment and proposes a bundle.", "Read which papers it wants to bundle and why.", "If it is right, tap \"한 건으로 합치기\" (Merge into one). If they are different purchases, tap \"따로 두기\" (Keep separate)."], tip: "If you do not merge, the same money is counted several times. The agent only proposes; merging happens when you tap.", alt: "The grouping agent proposing that a card slip, an invoice and an order history are one purchase. The Merge into one button is outlined." },
+        { shot: "g03-merged", title: "Check that they were merged into one", todo: ["On the expense list, tap the merged expense.", "Only the card slip remains as the expense; the invoice and order history are attached under \"함께 묶은 자료\" (Bundled documents).", "If it was merged by mistake, detach with \"떼기\" (Detach)."], tip: "\"같은 거래 찾기\" (Find same purchase) on the review list looks again whenever you want.", alt: "The detail of the merged expense. The invoice and order history are under Bundled documents, and the change history records the merge." },
+        { shot: "r10-settings", title: "To invite the approver, tap \"설정\" (Settings)", todo: ["Tap \"설정\" (Settings) at the very bottom of the expense list."], tip: "If you run the group alone, skip this step and approve directly from the review list.", alt: "The expense list. The Settings button is outlined." },
+        { shot: "r11-invite", title: "Send the invite link to the approver", todo: ["To let only your group in, enter a \"단체 공간 암호\" (Group space password) of 6 characters or more (optional).", "Tap \"단체 공간 만들기\" (Create group space).", "When the invite link appears, tap \"초대 링크 복사\" (Copy invite link).", "Send the copied link to the approver (group lead) by messenger."], tip: "If you set a password, tell it through a different channel than the link (by phone, in person). The password is stored nowhere, so it cannot be recovered if forgotten. Without a password, anyone with the link can join.", alt: "The group space in Settings. The invite link field is outlined." },
+        { shot: "r12-close", title: "Check for gaps before closing", todo: ["On the expense list, tap \"검토 목록\" (Review list).", "Tap \"마감 점검 맡기기\" (Run closing check) and the agent finds missing evidence.", "When a request message for the person in charge appears, copy it with \"문안 복사\" (Copy message) and send it yourself."], tip: "The agent does not send messages. Sending is done by a person.", alt: "The closing-check agent's briefing and draft request messages." },
+        { shot: "r13-report", title: "Open the settlement report", todo: ["Tap \"결산보고서 보기\" (View settlement report).", "The count, total and amount per budget line are laid out in tables.", "Scroll down for the list of expenses and the receipt photos."], alt: "A draft settlement report with a summary and a table of spending by budget line." },
+        { shot: "r15-download", title: "Download the report", todo: ["Tap \"보고서 내려받기\" (Download report) below the report.", "The downloaded file contains the tables together with the masked receipt photos.", "For a spreadsheet, tap \"CSV 내려받기\" (Download CSV)."], tip: "If you need it on paper, tap \"인쇄\" (Print) at the very bottom.", alt: "The lower part of the settlement report. The Download report button is outlined." },
+        { shot: "r14-sponsor-link", title: "Send sponsors a view-only link", todo: ["In \"설정\" (Settings), switch \"후원자용 보기\" (Sponsor view) to \"열림\" (Open).", "Tap \"후원자용 링크 복사\" (Copy sponsor link).", "Send the copied link to the sponsor."], tip: "Sponsors see only the settlement report and masked photos. To stop sharing, switch it to \"닫힘\" (Closed).", alt: "Sponsor view in Settings. The sponsor view link field is outlined." },
+      ],
+    },
+    {
+      id: "approver",
+      heading: "What the approver does",
+      guideLabel: "Approver guide",
+      name: "Approver",
+      who: "Group lead",
+      summary: "Reviews the expenses the submitter uploaded and approves them on their own phone.",
+      need: "The invite link sent by the submitter.",
+      steps: [
+        { shot: "a01-join", title: "Open the invite link and join", todo: ["Tap the invite link the submitter sent.", "Enter your name.", "If asked for a password, enter the one the submitter gave you.", "Choose \"승인하는 사람\" (Approver).", "Tap \"참여하기\" (Join)."], tip: "The name you enter here is recorded as the approver's name.", alt: "The join screen for a group space, with a name entered and Approver selected. The Join button is outlined." },
+        { shot: "a02-list", title: "Tap an uploaded expense", todo: ["On the expense list, tap an expense marked \"승인 대기\" (Awaiting approval)."], alt: "The expense list. An event refreshments expense awaiting approval is outlined." },
+        { shot: "a03-detail", title: "Check the receipt", todo: ["Read the amount, the purpose and who paid.", "Look at the receipt photo. Tap \"원본\" (Original) to see the unmasked photo.", "When you are done, tap \"지출 목록으로\" (Back to the expense list)."], tip: "The original can be seen only by the submitter and the approver.", alt: "The expense detail screen. The control that switches between the masked photo and the original is outlined." },
+        { shot: "a04-approve", title: "Tap \"승인\" (Approve)", todo: ["On the expense list, tap \"검토 목록\" (Review list).", "Tap \"승인\" (Approve) next to the expense you checked."], tip: "An expense marked \"보완\" (Needs more) is missing evidence. You can approve it after the submitter fills it in.", alt: "The review screen. The Approve button next to the event refreshments expense is outlined." },
+        { shot: "a05-approved", title: "The approval is done", todo: ["When the notice \"승인했습니다\" (Approved) appears, you are finished.", "It changes to approved on the submitter's screen too."], tip: "If the submitter edits the content after approval, the approval is undone. Check it again and approve.", alt: "The review screen with a notice that the event refreshments expense of 26,400 won was approved." },
+      ],
+    },
+    {
+      id: "sponsor",
+      heading: "What the sponsor does",
+      guideLabel: "Sponsor guide",
+      name: "Sponsor",
+      who: "Sponsor or funding body",
+      summary: "Checks the settlement report and receipts through the link the group sent.",
+      need: "The sponsor link sent by the group. No sign-up and nothing to install.",
+      steps: [
+        { shot: "s01-report", title: "Open the link to see the settlement report", todo: ["Tap the link the group sent.", "Look at the number of expenses, the total and the amount per budget line."], tip: "You can only view. Nothing gets changed, so feel free to tap around.", alt: "A settlement report shared with a sponsor, with a summary and a table of spending by budget line." },
+        { shot: "s02-receipts", title: "Scroll down to check the receipts", todo: ["Scroll down the screen.", "Under \"영수증\" (Receipts), each expense has its receipt and invoice photos."], tip: "Personal details such as names and card numbers are painted out in black.", alt: "The receipts section of the sponsor view, with masked receipts and invoices in order." },
+        { shot: "s03-print", title: "Print or refresh", todo: ["To keep a paper copy, tap \"인쇄\" (Print).", "To see the latest content, tap \"새로 고침\" (Refresh)."], tip: "\"변조 확인용 지문\" (Tamper-check fingerprint) is a number that changes whenever the records change. If the records changed since you last looked, the screen tells you.", alt: "The bottom of the sponsor view, with the tamper-check fingerprint and the Print button." },
+      ],
+    },
+  ],
+  flow: [
+    ["1. Submitter", "Uploads receipts and confirms the content"],
+    ["2. Submitter", "Sends the invite link to the approver"],
+    ["3. Approver", "Checks and approves the expenses"],
+    ["4. Submitter", "Downloads the settlement report and sends the sponsor link"],
+    ["5. Sponsor", "Views the report and receipts through the link"],
+  ],
+  faq: {
+    eyebrow: "Common questions",
+    title: "When you get stuck",
+    cards: [
+      ["The agent stopped", "Tap \"직접 입력으로 계속\" (Continue by typing it in) to enter and save it by hand. The record is not lost."],
+      ["I uploaded the wrong thing", "Tap that expense on the list, then \"수정\" (Edit) or \"삭제\" (Delete). Editing an approved expense means it has to be approved again."],
+      ["I cannot see the Approve button", "In a shared group space, only devices that joined as \"승인하는 사람\" (Approver) have the Approve button. You cannot approve an expense you uploaded yourself."],
+      ["It does not show on someone else's screen", "Tap \"동기화\" (Sync) below the expense list. You need an internet connection."],
+      ["I changed phones", "Records are stored on the device. Save a file with \"백업 내보내기\" (Export backup) in Settings, then tap \"백업 가져오기\" (Import backup) on the new device."],
+      ["My invoice is a PDF", "Just pick the PDF. Each page is turned into an image and attached in order. A password-protected PDF cannot be opened, so upload a copy with the password removed."],
+    ],
+  },
+  footer: {
+    line: "Open Receipt · GPL-3.0-or-later · The group and receipts shown are sample data.",
+    home: "About",
+    app: "Open the app",
+    dev: "Developer guide (Korean)",
+    privacy: "Privacy policy (Korean)",
+    terms: "Terms of use (Korean)",
+  },
+};

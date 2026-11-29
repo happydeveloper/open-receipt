@@ -51,6 +51,12 @@
 .lp-wait { max-width: 560px; margin: 0 auto; border: 1px solid var(--color-border); border-radius: var(--radius-container); padding: var(--spacing-6); background: var(--color-background-surface); }
 .lp-footer { padding-block: var(--spacing-8); border-top: 1px solid var(--color-border); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .lp-footer .lp-wrap { display: flex; flex-wrap: wrap; gap: var(--spacing-3); justify-content: space-between; }
+/* 언어 고르기. 머리말에서는 다른 언어만, 맨 아래에서는 모든 언어를 보여 준다 */
+.lp-lang { display: flex; align-items: center; gap: var(--spacing-2); font-size: var(--font-size-sm); white-space: nowrap; }
+.lp-lang a { color: var(--color-text-secondary); text-decoration: none; padding: var(--spacing-1) var(--spacing-2); border-radius: var(--radius-element); }
+.lp-lang a:hover, .lp-lang a:focus-visible { color: var(--color-text-primary); text-decoration: underline; }
+.lp-lang [aria-current] { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); padding: var(--spacing-1) var(--spacing-2); }
+.lp-notice { border-left: 3px solid var(--color-border); padding-left: var(--spacing-3); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 @media (min-width: 860px) {
   .lp-hero { grid-template-columns: 1.15fr .85fr; }
@@ -60,8 +66,11 @@
 }
 /* 가로가 좁으면 메뉴를 줄인다. 빠진 메뉴는 아래 본문의 단추와 차례로 갈 수 있다 */
 @media (max-width: 900px) { .lp-nav-links .lp-hide-sm { display: none; } }
-@media (max-width: 380px) { .lp-nav-links .lp-hide-xxs { display: none; } }
-@media (max-width: 520px) { .lp-nav-links .lp-hide-xs { display: none; } .lp-nav-links { gap: var(--spacing-1); } .lp section { padding-block: var(--spacing-10); } }
+/* 아주 좁은 화면: 머리말의 여백을 줄이고 베타 표시를 빼, 이름, 언어, 써 보기 단추가 한 줄에 들어가게 한다 (베타는 바로 아래 첫 줄에도 적혀 있다) */
+@media (max-width: 380px) { .lp-nav .lp-wrap { padding-inline: var(--spacing-3); gap: var(--spacing-1); } .lp-nav .lp-lang a { padding-inline: var(--spacing-1); } .lp-nav .lp-beta { display: none; } }
+/* 영어처럼 메뉴 이름이 긴 언어에서도 넘치지 않게, 본문에 같은 단추가 있는 메뉴부터 뺀다 */
+@media (max-width: 680px) { .lp-nav-links .lp-hide-xs { display: none; } }
+@media (max-width: 520px) { .lp-nav-links { gap: var(--spacing-1); } .lp section { padding-block: var(--spacing-10); } }
 /* 사용 안내 (/guide) */
 .lp a.lp-brand { color: inherit; text-decoration: none; }
 .gd-role { color: inherit; text-decoration: none; }

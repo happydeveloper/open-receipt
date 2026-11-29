@@ -42,12 +42,14 @@
 
 | 경로 | 파일 | 내용 |
 | --- | --- | --- |
-| `/` | `app/page.tsx` | 소개 페이지 |
+| `/`, `/en` | `app/page.tsx`, `app/en/page.tsx` | 소개 페이지 (한국어, 영어). 화면은 `app/landing-view.tsx`, 문장은 `lib/copy/landing.<언어>.ts` |
 | `/app` | `app/app/page.tsx` | 앱 본체. 화면 여덟 개(소개, 목록, 지출 추가, 여러 장 올리기, 검토, 결산보고서, 기록 상세, 설정)가 이 파일 하나에 있습니다. 파일 머리에 구성이 적혀 있습니다 |
 | `/r#…` | `app/r/page.tsx` | 공유받은 결산보고서 (읽기 전용) |
 | `/v#…` | `app/v/page.tsx` | 후원자용 보기 (읽기 전용) |
-| `/guide` | `app/guide/page.tsx` | 역할별 사용 안내. 화면 사진은 `e2e/guide-shots.spec.ts`가 만든다 |
+| `/guide`, `/en/guide` | `app/guide/page.tsx`, `app/en/guide/page.tsx` | 역할별 사용 안내 (한국어, 영어). 화면은 `app/guide-view.tsx`, 문장은 `lib/copy/guide.<언어>.ts`. 화면 사진은 `e2e/guide-shots.spec.ts`가 만든다 |
+| | `lib/i18n.ts`, `app/lang-switch.tsx` | 언어 목록과 언어별 주소, 언어 고르기. 언어를 더하는 방법은 `lib/i18n.ts` 머리에 있습니다 |
 | `/developers` | `app/developers/page.tsx` | 에이전트를 다른 서비스에서 부르는 방법 |
+| `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | 개인정보 처리방침과 이용약관. 틀과 화면 하단 링크는 `app/legal.tsx`. 자료가 오가는 길을 바꾸면 처리방침도 함께 고친다 |
 | | `app/report-view.tsx`, `app/receipts.tsx` | 결산보고서 본문, 지문 카드, 영수증 목록. 위의 세 화면이 함께 씁니다 |
 
 ### API (`app/api/`)
