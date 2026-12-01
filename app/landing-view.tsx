@@ -17,7 +17,7 @@ import { SystemMap } from "./system-map";
 import { WaitlistForm } from "./waitlist-form";
 
 // 소스 저장소 주소. 비어 있으면 "소스 코드 받기" 버튼 대신 "공개 준비 중"으로 안내한다.
-const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || "";
+const SOURCE_URL = process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/happydeveloper/open-receipt";
 
 function Phone({ src, alt }: { src: string; alt: string }) {
   return (
