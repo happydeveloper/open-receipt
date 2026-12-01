@@ -46,6 +46,7 @@ import { applyAgentRecord, editField, fallbackSummary, lockedFields, recordValue
 import { groupable, mergeGroup, stillValid, toGroupDocs, type GroupProposal } from "@/lib/group";
 import { logEdits } from "@/lib/history";
 import { isPdf, PDF_MAX_PAGES, pdfToImages } from "@/lib/pdf";
+import { parsePrefill, prefillFields, type Prefill } from "@/lib/prefill";
 import { fitWithin, maskText, type Box } from "@/lib/mask";
 import { ATTACH_LABELS, mapPhotos, MAX_PHOTO_CHARS, newAttachmentId, photoKey, slotsOf } from "@/lib/photos";
 import { buildReport, buildVendorReport, reportPhotos, reportToHtml, vendorOf, vendorsOf, won } from "@/lib/report";
@@ -373,6 +374,10 @@ export default function Home() {
   const [editing, setEditing] = useState(false);
   const [memo, setMemo] = useState("");
   const [raw, setRaw] = useState<string | null>(null);
+  // 내용이 채워진 지출 추가 링크(/app#add?…)로 들어왔을 때: 아직 열지 않은 내용과, 지금 화면에 채워 둔 칸의 수
+  const prefillWait = useRef<Prefill | null>(null);
+  const [prefillTick, setPrefillTick] = useState(0);
+  const [prefilled, setPrefilled] = useState<number | null>(null);
   // PDF를 올렸을 때: 아직 붙이지 않은 나머지 쪽과, 지금 보고 있는 쪽 번호
   // 금액을 아직 넣지 않았을 때 "환불"을 골라 둔 상태
   const [refundMode, setRefundMode] = useState(false);
@@ -437,6 +442,8 @@ export default function Home() {
       setDraft((d) => ({ ...d, submitter: st.submitter }));
       setView("intro");
     } else if (!st.onboarded && loaded.length === 0) setView("intro");
+    // 지출 추가 링크로 들어왔으면 내용을 들고 있다가, 목록 화면이 열릴 때 지출 추가 화면을 연다 (처음 온 사람은 시작한 뒤에).
+    if (!invite) prefillWait.current = parsePrefill(window.location.hash);
     // 사진은 큰 보관함에서 불러와 채운 뒤에 화면을 연다.
     hydrateImages(loaded, deviceMasked).then((full) => {
       setList(full); live.current.list = full; live.current.settings = st;
@@ -448,6 +455,15 @@ export default function Home() {
     });
   }, []);
   live.current.list = list; live.current.settings = settings; live.current.meta = meta;
+  // 앱을 열어 둔 채로 지출 추가 링크를 또 열면 화면이 새로 뜨지 않고 주소의 # 부분만 바뀐다. 그때도 받는다.
+  useEffect(() => {
+    const onHash = () => {
+      const p = parsePrefill(window.location.hash);
+      if (p) { prefillWait.current = p; setPrefillTick((n) => n + 1); }
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   /**
    * 기록에 찍을 지금 시각. 단체 공간을 쓰면 서버 시계에 맞춰 보정한다.
@@ -641,11 +657,33 @@ export default function Home() {
     resetGroup();
     // 사업·행사는 비워 둔다. 에이전트가 지난 기록을 보고 채우거나 묻는다.
     setCur(newExpense({ project: "", submittedBy: SUBMITTER }));
-    setEditing(false); setMemo(""); setRaw(null); setBoxes([]); setErr(""); setMorePages([]); setPdfPage(null); setRefundMode(false);
+    setEditing(false); setMemo(""); setRaw(null); setBoxes([]); setErr(""); setMorePages([]); setPdfPage(null); setRefundMode(false); setPrefilled(null);
     agentRef.current = null; setPendingIds([]);
     setPhase("idle"); setSteps([]); setQuestions([]); setGuide({ checklist: [], sources: [] });
     setStep("upload"); go("add");
   }
+  /**
+   * 지출 추가 링크로 받은 내용을 채워 지출 추가 화면을 연다. 저장하지 않는다.
+   * 받은 칸은 초안으로 표시해, 영수증을 올리면 에이전트가 영수증대로 바로잡을 수 있고 사람이 고치면 표시가 지워진다.
+   */
+  function startPrefilled(p: Prefill) {
+    startAdd();
+    const { memo: note, ...fields } = p;
+    const keys = prefillFields(p);
+    setCur(newExpense({ project: "", submittedBy: SUBMITTER, ...fields, aiDrafted: keys }));
+    setMemo(note ?? "");
+    setPrefilled(keys.length);
+    // 주소에서 내용을 지운다. 새로 고쳐도 같은 내용이 다시 채워지지 않는다.
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  // 목록 화면에 있을 때만 연다. 다른 일을 하는 중이면 끝내고 목록으로 돌아왔을 때 연다.
+  useEffect(() => {
+    if (!ready || view !== "list" || !prefillWait.current) return;
+    const p = prefillWait.current;
+    prefillWait.current = null;
+    startPrefilled(p);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, view, prefillTick]);
   function startFix(e: Expense) {
     if (lockOf(e.project)) return setToast(lockOf(e.project));
     setCur(e); setEditing(true); setErr("");
@@ -2022,12 +2060,30 @@ export default function Home() {
         </HStack>
   </> : null;
 
+  // 링크로 받은 내용 가운데 첫 줄(항목·금액·일자)에 나오지 않는 나머지
+  const prefillRest = [cur.merchant && cur.item ? cur.merchant : "", cur.purpose, cur.project, cur.budgetCategory, cur.paymentMethod ? PAYMENT_LABEL[cur.paymentMethod] : "", cur.payer].filter(Boolean).join(" · ");
+
   return (
     <Frame title={title[step]} side={step === "agent" && phase !== "done" ? "Liner" : undefined}>
       {err ? <Banner status="error" title={err} /> : null}
 
       {step === "upload" ? <>
         <input ref={fileRef} id="file" type="file" accept="image/*,application/pdf,.pdf" hidden onChange={(e) => pick(e.target.files?.[0])} />
+        {prefilled !== null ? (
+          <VStack gap={2} data-testid="prefill">
+            <Banner status="info" title={prefilled ? `링크로 받은 내용 ${prefilled}칸을 채워 두었습니다.` : "링크로 지출 추가 화면을 열었습니다."}
+              description={prefilled ? "아직 저장하지 않았습니다. 영수증을 올리면 에이전트가 영수증과 견주어 바로잡고, 확정은 직접 누릅니다." : undefined} />
+            {prefilled ? (
+              <Card variant="muted" padding={3}>
+                <VStack gap={1}>
+                  <Text weight="semibold">{[cur.item || cur.merchant || "항목 없음", cur.amount != null ? won(cur.amount) : "", cur.date ? md(cur.date) : ""].filter(Boolean).join(" · ")}</Text>
+                  {prefillRest ? <Text type="supporting" color="secondary">{prefillRest}</Text> : null}
+                </VStack>
+              </Card>
+            ) : null}
+            {prefilled ? <Sub label="받은 내용 확인하고 고치기" onClick={() => { setErr(""); setStep("edit"); }} /> : null}
+          </VStack>
+        ) : null}
         {raw
           ? <>
               <VStack className="maskwrap static"><img src={raw} alt="올린 영수증 미리보기" /></VStack>

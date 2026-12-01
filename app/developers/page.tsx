@@ -17,11 +17,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect, useState } from "react";
+import { prefillHash } from "@/lib/prefill";
 import { LegalLinks } from "../legal";
 import { SystemMap } from "../system-map";
 
 const P = ({ children }: { children: React.ReactNode }) => <Text display="block">{children}</Text>;
 const Note = ({ children }: { children: React.ReactNode }) => <Text type="supporting" color="secondary" display="block">{children}</Text>;
+
+const addLink = (base: string) => `${base}/app${prefillHash({ date: "2026-11-18", amount: 26400, item: "행사 다과", merchant: "다온마트", paymentMethod: "personal", payer: "김총무" })}`;
 
 const quickStart = (base: string) => `import { HttpAgent } from "@ag-ui/client";
 
@@ -237,7 +240,23 @@ export default function DevelopersPage() {
           ]}
           columns={[{ key: "k", header: "항목" }, { key: "v", header: "내용" }]} />
 
-        <Heading level={2}>10. 더 알아보기</Heading>
+        <Heading level={2} id="add-link">10. 주소로 지출 추가 화면 열기</Heading>
+        <P>에이전트를 부르지 않고, 주소 하나로 내용이 채워진 지출 추가 화면을 열 수 있습니다. 웹 브라우저를 다루는 AI 비서나 다른 도구가 지출을 넘겨줄 때 씁니다. 링크는 화면을 채울 뿐 저장하지 않습니다. 영수증을 올리고 확정하는 것은 사람입니다.</P>
+        <CodeBlock language="plaintext" title="예" code={addLink(base)} />
+        <Table idKey="k" verticalAlign="top"
+          data={[
+            { k: "date", v: "일자. 2026-11-18 (2026.11.18, 20261118도 받습니다)" },
+            { k: "amount", v: "금액(원). 26400 또는 26,400원. 0과 음수(환불)는 받지 않습니다" },
+            { k: "item, merchant, purpose", v: "항목, 가맹점, 목적. 칸마다 100자까지" },
+            { k: "project, category", v: "사업·행사 이름, 예산 항목" },
+            { k: "pay", v: "결제 방식. org_card(조직카드), transfer(계좌이체), personal(개인 선결제), cash(현금). 한국어 이름도 받습니다" },
+            { k: "payer", v: "결제한 사람" },
+            { k: "memo", v: "메모. 300자까지. 에이전트에게 함께 전해집니다" },
+          ]}
+          columns={[{ key: "k", header: "이름", renderCell: (x) => <Text type="code">{x.k}</Text> }, { key: "v", header: "내용" }]} />
+        <Note>내용은 주소의 # 뒤에 둡니다. # 뒤는 서버로 전송되지 않아 접속 기록에 남지 않습니다. 값은 URL 인코딩하고, 쓸 수 없는 값은 그 칸만 버립니다. 받은 값은 초안으로 표시되어, 영수증을 올리면 에이전트가 영수증대로 바로잡을 수 있습니다. 내용 없이 /app#add만 열면 빈 지출 추가 화면이 열립니다.</Note>
+
+        <Heading level={2}>11. 더 알아보기</Heading>
         <HStack gap={2} wrap="wrap">
           <Button label="AG-UI 프로토콜 문서" href="https://docs.ag-ui.com/" target="_blank" rel="noreferrer" />
           <Button label="HttpAgent 문서" href="https://docs.ag-ui.com/sdk/js/client/http-agent" target="_blank" rel="noreferrer" />
