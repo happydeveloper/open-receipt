@@ -52,6 +52,15 @@ export const closeTurn = sseBody(
   { type: "STATE_SNAPSHOT", snapshot: { project: "자원봉사자 워크숍", records: [], briefing: "총 3건 56,900원입니다. 교통비 1건에 증빙 보완이 남았습니다.", requests: [{ id: "seed-transport", item: "교통비", amount: 12500, to: "김○○", message: "교통비 12,500원 건의 이체확인증을 금요일까지 첨부해 주세요." }] } },
   finished(),
 );
+/** 되돌림 근거 에이전트의 가짜 응답: 한 번 찾아 근거 1건을 돌려준다. */
+export const returnGrounds = [{ text: "3만원을 넘는 지출은 카드전표나 세금계산서 같은 적격증빙을 갖추도록 안내되어 있습니다.", sourceUrl: "https://example.go.kr/guide" }];
+export const returnTurn = sseBody(
+  started,
+  act("search_guidelines", "공개 지침을 검색했습니다 (2건)", "보조금 간이영수증 3만원 초과 적격증빙"),
+  act("finish", "근거 찾기를 마쳤습니다", "관련 지침 1건"),
+  { type: "STATE_SNAPSHOT", snapshot: { reason: "", record: {}, grounds: returnGrounds, sources: [sources[0]] } },
+  finished({ result: { status: "done", grounds: 1 } }),
+);
 export const ndjson = { status: 200, contentType: "text/event-stream" };
 
 /** 묶음 에이전트의 가짜 응답. groups가 비어 있으면 "찾지 못했습니다"로 끝난다. */

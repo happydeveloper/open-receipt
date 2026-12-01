@@ -672,3 +672,88 @@ export async function runGroupAgent(input: { documents: GroupDoc[]; messages?: a
   const groups = cleanProposals(raw, docs);
   return { groups, note: stop?.note || (groups.length ? `한 거래로 보이는 묶음 ${groups.length}개를 찾았습니다.` : "한 거래로 묶을 서류를 찾지 못했습니다.") };
 }
+
+/* ------------------------------------------------------------------ */
+/* 되돌림 근거 에이전트                                                 */
+/* ------------------------------------------------------------------ */
+
+/** 되돌린 지출에서 모델에 보내는 것. 사람 이름과 사진은 보내지 않는다. */
+export interface ReturnRecord {
+  date?: string;
+  item?: string;
+  amount?: number | null;
+  payment?: string;
+  purpose?: string;
+  budgetCategory?: string;
+  evidence?: string;
+}
+export interface ReturnAgentOutput {
+  /** 사유와 관련된 공개 지침의 내용. 항목마다 검색 결과의 주소가 달려 있다. */
+  grounds: ChecklistItem[];
+  /** grounds가 가리키는 출처만 */
+  sources: Source[];
+  searches: number;
+}
+
+export const RETURN_SYSTEM = `당신은 소규모 비영리단체·동아리의 정산을 돕는 "열린영수증" 되돌림 근거 에이전트입니다.
+승인하는 사람이 지출 한 건을 고쳐 달라고 되돌리면서 사유를 적었습니다. 되돌리기는 이미 사람이 결정했습니다.
+목표: 그 사유와 관련된 공개 정산·증빙 지침을 찾아, 올린 사람이 무엇을 왜 고쳐야 하는지 알 수 있도록 근거로 붙입니다.
+
+일하는 방식:
+1. search_guidelines로 사유의 핵심(빠진 서류, 증빙 종류, 결제 방식, 지출 종류)을 넣어 검색합니다. 지원기관이 주어지면 함께 넣습니다. 예: "보조금 회의비 참석자 명단 증빙", "간이영수증 3만원 초과 적격증빙".
+2. 결과가 일반론뿐이거나 사유와 관련이 없으면 검색어를 바꿔 다시 찾습니다 (최대 3회).
+3. finish로 마무리합니다. grounds는 검색 결과에 실제로 적힌 내용 가운데 이 사유와 직접 관련된 것만 1~4개, 한 문장씩 씁니다. 각 항목의 sourceUrl에는 그 내용이 실린 검색 결과의 url을 그대로 넣습니다.
+
+규칙:
+- 검색 결과에 없는 내용을 지어내지 않습니다. 관련된 것을 찾지 못했으면 grounds를 빈 배열로 둡니다.
+- "적법", "부적법", "위반" 같은 판정은 하지 않습니다. "지침에는 ~을 갖추도록 안내되어 있습니다"처럼 지침의 내용을 전합니다.
+- 되돌린 것이 옳은지 그른지 평가하지 않습니다. 찾은 지침이 이 단체에 실제로 적용되는지는 사람이 확인합니다.`;
+
+export function returnKickoffText(reason: string, record: ReturnRecord, context: string[] = []): string {
+  return (
+    `되돌린 사유: ${maskText(reason)}\n` +
+    `되돌린 지출: ${JSON.stringify(record)}` +
+    (context.length ? `\n참고 정보 (검색어를 만들 때 쓰세요):\n${context.join("\n")}` : "")
+  );
+}
+
+/**
+ * 되돌린 사유와 관련된 공개 지침을 찾는다. 되돌리기 자체는 사람이 이미 했고, 이 에이전트는 근거만 찾는다.
+ * 검색 결과에 실제로 있는 주소가 달린 내용만 돌려준다.
+ */
+export async function runReturnAgent(input: { reason: string; record: ReturnRecord; context?: string[]; messages?: any[] }, deps: LinerDeps = defaultDeps(), hooks: LoopHooks = {}): Promise<ReturnAgentOutput> {
+  const state = { sources: [] as Source[], searches: 0 };
+  const vault = createVault();
+  let nudged = false;
+  const tools: Tool[] = [
+    searchTool(state, deps, vault),
+    {
+      name: "finish",
+      description: "근거 찾기를 마친다. 되돌린 사유와 관련된 공개 지침의 내용을 출처와 함께 넘긴다.",
+      parameters: {
+        type: "object",
+        properties: {
+          grounds: {
+            type: "array",
+            items: { type: "object", properties: { text: { type: "string", description: "지침에 적힌 내용 한 문장" }, sourceUrl: { type: "string", description: "근거가 된 검색 결과의 url" } }, required: ["text", "sourceUrl"] },
+          },
+        },
+        required: ["grounds"],
+      },
+      run(args) {
+        // 한 번도 찾아보지 않고 끝내려 하면 한 번 돌려보낸다.
+        if (state.searches === 0 && !nudged) {
+          nudged = true;
+          return { result: { error: "아직 검색하지 않았습니다. search_guidelines로 사유와 관련된 공개 지침을 먼저 찾으세요." } };
+        }
+        const grounds = validChecklist(args.grounds, state.sources).slice(0, 4);
+        return { result: { ok: true }, stop: { grounds }, step: { tool: "finish", label: "근거 찾기를 마쳤습니다", detail: grounds.length ? `관련 지침 ${grounds.length}건` : "사유와 관련된 공개 지침을 찾지 못했습니다" } };
+      },
+    },
+  ];
+  const messages: any[] = input.messages?.length ? input.messages : [{ role: "user", content: returnKickoffText(input.reason, input.record, input.context) }];
+  const stop = (await runLoop({ system: RETURN_SYSTEM, messages, tools, deps, hooks, maxTurns: 6, vault })) as any;
+  if (!stop) hooks.onStep?.({ tool: "finish", label: "근거 찾기를 마쳤습니다", detail: "단계 수 한도에 도달했습니다" });
+  const grounds: ChecklistItem[] = stop?.grounds ?? [];
+  return { grounds, sources: state.sources.filter((s) => grounds.some((g) => g.sourceUrl === s.url)), searches: state.searches };
+}

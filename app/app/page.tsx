@@ -66,7 +66,7 @@ import { addSpace, describeSpace, dropSpace, loadSpaces, newSlot, openSpace, sav
 import { inviteCode, isLocked, newLockedWorkspace, newWorkspace, parseInvite, passwordProblem, unlockInvite, viewCode, viewerWorkspace, type Workspace } from "@/lib/sync-crypto";
 import { keepLocalEdits, touchChanged } from "@/lib/sync-merge";
 import { appChunks, FRESH_KEY, freshUrl, isStale, justRetried } from "@/lib/fresh";
-import { approvalBlock, approveExpense, attachEvidence, confirmExpense, returnExpense, detachEvidence, duplicateIds, evidenceMissing, findDuplicates, missingFields, needsAttention, newExpense, openItems, reconfirmExpense, reopenForEdit, withStatus, type Actor } from "@/lib/status";
+import { approvalBlock, approveExpense, attachEvidence, attachReturnGuidance, confirmExpense, returnExpense, detachEvidence, duplicateIds, evidenceMissing, findDuplicates, missingFields, needsAttention, newExpense, openItems, reconfirmExpense, reopenForEdit, withStatus, type Actor } from "@/lib/status";
 import { hydrateImages, loadExpenses, resetToSeed, saveExpenses, STORAGE_KEY } from "@/lib/storage";
 import { PAYMENT_LABEL, STATUS_LABEL, type ChecklistItem, type Expense, type PaymentMethod, type Source, type Status } from "@/lib/types";
 
@@ -272,6 +272,22 @@ function Rows({ items, onOpen, dup, who }: { items: Expense[]; onOpen?: (e: Expe
     </List>
   );
 }
+/** 되돌린 사유와 관련해 Liner로 찾은 공개 지침. 지침의 내용을 전할 뿐이고, 이 단체에 적용되는지는 사람이 확인한다. */
+function ReturnGrounds({ guidance }: { guidance: NonNullable<NonNullable<Expense["returned"]>["guidance"]> }) {
+  if (!guidance.checklist.length) return <Note>사유와 관련된 공개 지침을 찾지 못했습니다. 사유는 그대로 전해집니다.</Note>;
+  return (
+    <List hasDividers edge="flush">
+      {guidance.checklist.map((c, i) => {
+        const src = guidance.sources.find((x) => x.url === c.sourceUrl);
+        return (
+          <ListItem key={i} data-testid="ground" align="start" label={<Text>{c.text}</Text>}
+            description={src ? `${src.title} · ${src.hostname} · ${src.date ?? "날짜 미상"}` : undefined}
+            endContent={<Button label="출처" size="sm" variant="ghost" href={c.sourceUrl} target="_blank" rel="noreferrer" />} />
+        );
+      })}
+    </List>
+  );
+}
 function Log({ items, running }: { items: AgentStep[]; running: boolean }) {
   return (
     <ol className="log" aria-live="polite" aria-label="에이전트가 한 일">
@@ -304,6 +320,8 @@ export default function Home() {
   const [lastBackupAt, setLastBackupAt] = useState("");
   // 승인하는 사람이 되돌릴 때 적는 사유
   const [returnReason, setReturnReason] = useState("");
+  // 되돌린 사유의 근거 찾기 (어느 기록인지, 진행 단계, 오류)
+  const [grounds, setGrounds] = useState<{ id: string; phase: Phase; steps: AgentStep[]; err: string }>({ id: "", phase: "idle", steps: [], err: "" });
   // 목록에서 찾기와 거르기
   const [filter, setFilter] = useState<ListFilter>(NO_FILTER);
   // 설정의 예산 칸: 새 예산 항목 이름
@@ -874,9 +892,31 @@ export default function Home() {
     const block = approvalBlock(e, ME, POLICY);
     if (block) return setToast(`${block}.`);
     if (!returnReason.trim()) return setErr("되돌리는 사유를 적어 주세요. 올린 사람이 무엇을 고치면 되는지 알 수 있게요.");
-    persist(list.map((x) => (x.id === e.id ? returnExpense(x, APPROVER, returnReason, stampNow()) : x)));
+    const back = returnExpense(e, APPROVER, returnReason, stampNow());
+    persist(list.map((x) => (x.id === e.id ? back : x)));
     resetClose(); setReturnReason(""); setErr("");
     setToast(`${e.item} ${won(e.amount ?? 0)}을 되돌렸습니다. ${e.submittedBy || "올린 사람"} 님에게 사유가 전해집니다.`);
+    // 되돌리기는 여기서 끝났다. 근거 찾기는 그 뒤의 일이라 실패해도 되돌린 것은 남는다.
+    void findGrounds(back);
+  }
+  /** 되돌린 사유와 관련된 공개 지침을 Liner로 찾아 기록에 붙인다. 사유와 지출 요약만 보내고, 사람 이름과 사진은 보내지 않는다. */
+  async function findGrounds(e: Expense) {
+    if (!e.returned) return;
+    setGrounds({ id: e.id, phase: "running", steps: [], err: "" });
+    try {
+      const record = { date: e.date, item: e.item, amount: e.amount, payment: e.paymentMethod ? PAYMENT_LABEL[e.paymentMethod] : "", purpose: e.purpose, budgetCategory: e.budgetCategory, evidence: evidenceLabel(e) };
+      const agent = new HttpAgent({ url: "/api/agent/return", initialState: { reason: maskText(e.returned.reason), record } });
+      agent.addMessage({ id: crypto.randomUUID(), role: "user", content: "이 사유와 관련된 공개 지침을 찾아 주세요." } as any);
+      const context = [{ description: "단체 이름", value: settings.org }, { description: "지원기관", value: settings.funder }].filter((c) => c.value);
+      await runOnce(agent, [], (st) => setGrounds((g) => (g.id === e.id ? { ...g, steps: [...g.steps, st] } : g)), context);
+      const st = agent.state as any;
+      const guidance = { query: "", sources: (st.sources ?? []) as Source[], checklist: (st.grounds ?? []) as ChecklistItem[], searchedAt: stampNow() };
+      // 찾는 동안 기록이 바뀌었을 수 있으니 지금 목록에 붙인다. 그 사이 다시 확정했으면 붙이지 않는다.
+      persist(live.current.list.map((x) => (x.id === e.id && x.returned?.at === e.returned!.at ? attachReturnGuidance(x, guidance) : x)));
+      setGrounds((g) => (g.id === e.id ? { ...g, phase: "done" } : g));
+    } catch (er: any) {
+      setGrounds((g) => (g.id === e.id ? { ...g, phase: "error", err: (er.message || "근거를 찾지 못했습니다.").replace(MANUAL, "되돌린 것은 저장되었습니다. 근거는 다시 찾을 수 있습니다.") } : g));
+    }
   }
   async function runClose() {
     setClosePhase("running"); setCloseSteps([]); setCloseOut(null); setCloseErr("");
@@ -1687,6 +1727,20 @@ export default function Home() {
           </List>
         </Card>
         {openItems(e).map((o) => <Banner key={o.code} status="warning" title={`확인할 항목: ${o.text}`} />)}
+        {e.returned && !e.confirmed ? (
+          <Card data-testid="return-grounds">
+            <VStack gap={2}>
+              <Heading level={3}>사유와 관련된 공개 지침</Heading>
+              {e.returned.guidance ? <ReturnGrounds guidance={e.returned.guidance} /> : null}
+              {grounds.id === e.id && grounds.err ? <Banner status="error" title={grounds.err} /> : null}
+              {grounds.id === e.id && (grounds.steps.length > 0 || grounds.phase === "running") ? <Log items={grounds.steps} running={grounds.phase === "running"} /> : null}
+              {e.returned.guidance?.checklist.length ? <Note>공개된 지침의 내용을 옮긴 것입니다. 우리 단체에 적용되는지는 지원기관의 지침에서 확인해 주세요.</Note> : null}
+              {!(grounds.id === e.id && grounds.phase === "running") && !e.returned.guidance?.checklist.length
+                ? <Sub label={e.returned.guidance || (grounds.id === e.id && grounds.phase === "error") ? "근거 다시 찾기" : "근거 찾기"} onClick={() => findGrounds(e)} />
+                : null}
+            </VStack>
+          </Card>
+        ) : null}
         {dupBanner(e)}
         {meta.ws && au?.approval && !au.approval.ok ? <Banner status="warning" title="승인 서명을 확인할 수 없습니다" description={`${au.approval.text}. 승인자가 자기 기기에서 다시 승인하면 해결됩니다.`} data-testid="approval-audit" /> : null}
         {receiptItems([e]).length ? <ReceiptGallery items={receiptItems([e])} /> : null}

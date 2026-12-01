@@ -10,7 +10,7 @@
 import { EventType } from "@ag-ui/core";
 import { RunAgentInputSchema } from "@ag-ui/core/schemas";
 import { EventEncoder } from "@ag-ui/encoder";
-import { expenseKickoffText, normalizeRecord, runCloseAgent, runExpenseAgent, runGroupAgent, type AgentStep, type LoopHooks, type RecordValues } from "./agent";
+import { expenseKickoffText, normalizeRecord, returnKickoffText, runCloseAgent, runExpenseAgent, runGroupAgent, runReturnAgent, type AgentStep, type LoopHooks, type RecordValues, type ReturnRecord } from "./agent";
 import { toSources } from "./guidelines";
 import { defaultDeps, LinerError, type LinerDeps } from "./liner";
 import type { Expense } from "./types";
@@ -289,5 +289,41 @@ export async function handleGroupRun(req: Request, deps?: LinerDeps): Promise<Re
       return { result: { status: "done", groups: out.groups.length } };
     },
     "agent/group",
+  );
+}
+
+/* ---------- 되돌림 근거 에이전트 ---------- */
+
+const short = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+/**
+ * 되돌린 사유와 관련된 공개 지침 찾기. state.reason(사유)이 꼭 있어야 하고,
+ * state.record에는 지출의 요약(일자, 항목, 금액, 결제 방식, 목적, 예산 항목, 증빙 종류)만 받는다. 사람 이름과 사진은 받지 않는다.
+ */
+export async function handleReturnRun(req: Request, deps?: LinerDeps): Promise<Response> {
+  let input;
+  try {
+    input = await readInput(req);
+  } catch (e) {
+    return bad(e instanceof BadInput ? e.message : "요청을 처리할 수 없습니다.");
+  }
+  const st = (input.state && typeof input.state === "object" ? input.state : {}) as any;
+  const reason = short(st.reason, 200);
+  if (!reason) return bad("state.reason(되돌린 사유)이 필요합니다.");
+  const r = (st.record && typeof st.record === "object" ? st.record : {}) as any;
+  const record: ReturnRecord = {
+    date: short(r.date, 10), item: short(r.item, 60), amount: typeof r.amount === "number" && Number.isFinite(r.amount) ? r.amount : null,
+    payment: short(r.payment, 20), purpose: short(r.purpose, 100), budgetCategory: short(r.budgetCategory, 40), evidence: short(r.evidence, 40),
+  };
+  const context = (input.context ?? []).filter((c: any) => c?.value).map((c: any) => `${String(c.description).slice(0, 40)}: ${String(c.value).slice(0, 100)}`).slice(0, 6);
+  return sse(
+    input,
+    async (emit) => {
+      emit({ type: EventType.STATE_SNAPSHOT, snapshot: { reason, record, grounds: [], sources: [] } });
+      const out = await runReturnAgent({ reason, record, context, messages: [{ role: "user", content: returnKickoffText(reason, record, context) }] }, deps ?? defaultDeps(), eventHooks(emit));
+      emit({ type: EventType.STATE_DELTA, delta: [{ op: "replace", path: "/grounds", value: out.grounds }, { op: "replace", path: "/sources", value: out.sources }] });
+      return { result: { status: "done", grounds: out.grounds.length } };
+    },
+    "agent/return",
   );
 }

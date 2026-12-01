@@ -30,6 +30,7 @@
 | --- | --- | --- |
 | `/api/agent/expense` | 지출 에이전트 | `record`, `locked`, `evidence`, `history`. 단체 이름·지원기관·현재 사업은 `context`로 전달 |
 | `/api/agent/close` | 마감 점검 에이전트 | `project`, `records` |
+| `/api/agent/return` | 되돌림 근거 에이전트 | `reason` (되돌린 사유, 꼭 있어야 함), `record` (일자, 항목, 금액, 결제 방식, 목적, 예산 항목, 증빙 종류). 사람 이름과 사진은 받지 않는다. 결과는 `grounds`, `sources` |
 | `/api/agent/group` | 묶음 에이전트 | `documents` (서류별 날짜, 금액, 가맹점, 항목, 결제 방식, 서류 종류). 결과는 `groups` |
 
 한 번의 실행에서 오가는 이벤트:

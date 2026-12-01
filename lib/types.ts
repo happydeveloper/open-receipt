@@ -86,7 +86,7 @@ export interface Expense {
   approvedBy?: string;
   approvedAt?: string;
   /** 승인하는 사람이 고쳐 달라고 되돌린 기록이면: 누가, 왜, 언제. 올린 사람이 다시 확정하면 지워진다 */
-  returned?: { by: string; reason: string; at: string };
+  returned?: { by: string; reason: string; at: string; /** 사유와 관련해 찾은 공개 지침 (Liner Search). 아직 찾지 않았으면 없다 */ guidance?: Guidance };
   /** 마지막으로 바뀐 시각. 기기 간 동기화에서 더 새로운 쪽을 고르는 데 쓴다. */
   updatedAt?: string;
   /**

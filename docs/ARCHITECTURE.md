@@ -61,6 +61,7 @@
 | `POST /api/agent/expense` | 지출 에이전트 실행 (AG-UI) | `lib/agui-server.ts` → `lib/agent.ts` |
 | `POST /api/agent/close` | 마감 점검 에이전트 실행 (AG-UI) | 같음 |
 | `POST /api/agent/group` | 묶음 에이전트 실행 (AG-UI) | 같음 |
+| `POST /api/agent/return` | 되돌림 근거 에이전트 실행 (AG-UI) | 같음 |
 | `GET·PUT /api/sync/[id]` | 단체 공간 문서 (암호문) | `lib/sync-store.ts` |
 | `GET·PUT /api/sync/[id]/img/[eid]` | 영수증 사진 (암호문) | 같음 |
 | `GET·PUT /api/sync/[id]/view` | 후원자용 자료 (암호문) | 같음 |

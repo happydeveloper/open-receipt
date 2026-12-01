@@ -13,7 +13,7 @@
  * 함께 들어 있는 것: 단체 공간의 승인 규칙(approvalBlock), 변경 이력(addLog),
  * 같은 영수증일 수 있는 기록 찾기(findDuplicates).
  */
-import type { Attachment, Expense, OpenItem, Status } from "./types";
+import type { Attachment, Expense, Guidance, OpenItem, Status } from "./types";
 
 /** 빈 기록을 만든다. 넘긴 값으로 덮어쓰고, 상태는 내용에서 다시 계산한다. */
 export function newExpense(partial: Partial<Expense> = {}): Expense {
@@ -113,6 +113,11 @@ export function returnExpense(e: Expense, by: string, reason: string, at: string
   const why = reason.trim().slice(0, 200);
   if (deriveStatus(e) !== "pending_approval" || !why) return e;
   return addLog(withStatus({ ...e, confirmed: false, returned: { by, reason: why, at } }), by, `되돌렸습니다. 사유: ${why}`, at);
+}
+
+/** 되돌린 사유와 관련해 찾은 공개 지침을 붙인다. 되돌림이 이미 풀렸으면(다시 확정했으면) 그대로 둔다. */
+export function attachReturnGuidance(e: Expense, guidance: Guidance): Expense {
+  return e.returned ? { ...e, returned: { ...e.returned, guidance } } : e;
 }
 
 /** 기록을 고치려고 다시 연다. 확정과 승인이 풀리므로 고친 뒤 다시 확정하고 승인받아야 한다. */
