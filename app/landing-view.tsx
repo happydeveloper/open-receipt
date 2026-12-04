@@ -202,6 +202,15 @@ export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
                 <ul className="lp-list" style={{ marginTop: "var(--spacing-3)" }}><Pairs items={t.tech.structure} /></ul>
               </div>
             </div>
+            <div className="lp-head" id="cli" style={{ marginTop: "var(--spacing-10)" }}>
+              <h3>{t.tech.cliTitle}</h3>
+              <p className="lp-sub">{t.tech.cliSub}</p>
+            </div>
+            <pre className="lp-code" data-testid="cli-code"><code>{t.tech.cliCode}</code></pre>
+            <ul className="lp-list" style={{ marginTop: "var(--spacing-4)" }}><Pairs items={t.tech.cli} /></ul>
+            <div className="lp-cta" style={{ marginTop: "var(--spacing-4)" }}>
+              <Button label={t.tech.ctaCli} variant="ghost" href="/developers#cli" />
+            </div>
             <div className="lp-head" id="ledger" style={{ marginTop: "var(--spacing-10)" }}>
               <h3>{t.tech.ledgerTitle}</h3>
               <p className="lp-sub">{t.tech.ledgerSub}</p>

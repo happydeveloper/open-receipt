@@ -4,6 +4,9 @@
   "description": "영수증을 올리면 AI 에이전트가 증빙 묶음을 완성하는, 작은 단체를 위한 지출 기록·결산 도구",
   "license": "GPL-3.0-or-later",
   "private": true,
+  "bin": {
+    "open-receipt": "bin/open-receipt.mjs"
+  },
   "engines": {
     "node": ">=22"
   },
@@ -15,6 +18,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test e2e/demo.spec.ts e2e/bundle.spec.ts e2e/guide.spec.ts e2e/group.spec.ts e2e/bigphoto.spec.ts e2e/merge.spec.ts e2e/pdf.spec.ts e2e/backup.spec.ts e2e/bookkeeping.spec.ts e2e/team.spec.ts e2e/lock.spec.ts e2e/errors.spec.ts e2e/headers.spec.ts e2e/closing.spec.ts e2e/spaces.spec.ts e2e/system.spec.ts e2e/legal.spec.ts e2e/i18n.spec.ts e2e/fresh.spec.ts e2e/prefill.spec.ts e2e/route.spec.ts e2e/restore.spec.ts e2e/unsaved.spec.ts",
     "test:scenario": "playwright test e2e/scenarios",
+    "test:cli": "playwright test e2e/cli.spec.ts",
+    "cli": "node bin/open-receipt.mjs",
     "test:live": "LIVE=1 playwright test e2e/live.spec.ts",
     "test:repeat": "for i in 1 2 3 4 5 6 7 8 9 10; do vitest run --silent || exit 1; done"
   },
@@ -37,6 +42,8 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.5",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"
   }

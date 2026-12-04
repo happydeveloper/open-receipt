@@ -52,6 +52,14 @@
 | `/privacy`, `/terms` | `app/privacy/page.tsx`, `app/terms/page.tsx` | 개인정보 처리방침과 이용약관. 틀과 화면 하단 링크는 `app/legal.tsx`. 자료가 오가는 길을 바꾸면 처리방침도 함께 고친다 |
 | | `app/report-view.tsx`, `app/receipts.tsx` | 결산보고서 본문, 지문 카드, 영수증 목록. 위의 세 화면이 함께 씁니다 |
 
+### 명령줄 (`cli/`)
+
+| 실행 | 파일 | 내용 |
+| --- | --- | --- |
+| `npm run cli -- <명령>` | `bin/open-receipt.mjs`, `cli/main.ts` | 화면 없는 기기. 브라우저 저장소 대신 파일(`cli/store.ts`)을 쓰고, 웹 앱의 상태 모듈과 같은 순서로 `lib/`를 부릅니다(`cli/device.ts`). 그래서 같은 단체 공간에서 웹 앱과 섞어 쓸 수 있습니다. 사진 줄이기와 가리기는 sharp로 합니다(`cli/image.ts`). 쓰는 법은 [CLI.md](CLI.md) |
+
+기록을 바꾸는 순서(마감 잠금 → 변경 이력 → 시각 → 서명 → 저장)를 `app/app/state/use-records.ts`에서 고치면 `cli/device.ts`도 함께 고칩니다.
+
 ### API (`app/api/`)
 
 경로 파일은 몇 줄뿐이고, 일은 모두 `lib/`의 함수가 합니다.

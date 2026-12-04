@@ -122,6 +122,35 @@ const stateRows: { key: string; who: string; desc: string }[] = [
   { key: "searches, asks", who: "에이전트", desc: "검색·질문 횟수. 다음 실행에 그대로 돌려보내야 한도가 유지된다" },
 ];
 
+/** CLI: 받아서 처음 돌리기 */
+const cliStart = `git clone https://github.com/happydeveloper/open-receipt.git
+cd open-receipt && npm install            # Node 22 이상
+
+npm run cli -- init --org "다온 나눔모임" --name "김총무" --project "자원봉사자 워크숍"
+npm run cli -- group create               # 단체 공간을 만들고 초대 링크를 보여 줍니다
+npm run cli -- --help                     # 명령 목록. 명령마다 --help에 예시가 있습니다`;
+/** CLI: 행사 영수증을 한꺼번에 올려 마감과 후원자 공유까지 */
+const cliBulk = `# 1. 폴더의 영수증을 두 장씩 에이전트에 맡겨 초안으로 (가릴 자리는 0~1 비율: x,y,너비,높이)
+npm run cli -- upload ./영수증 --memo "11월 워크숍" --mask 0,0.78,1,0.12
+
+# 2. 초안을 확인하고 확정 → 승인자 기기에서 승인
+npm run cli -- list --status draft
+npm run cli -- confirm --all-drafts
+npm run cli -- approve --all-pending
+
+# 3. 다른 결제자에게: 초대 링크, 또는 내용이 채워진 지출 추가 링크
+npm run cli -- share invite
+npm run cli -- share add-link --date 2026-12-01 --amount 9000 --item 생수 --payment personal
+
+# 4. 마감 점검 → 사업 마감 → 후원자용 보기
+npm run cli -- close check
+npm run cli -- close
+npm run cli -- sponsor on`;
+/** CLI: 다른 프로그램이 읽는 출력 */
+const cliJson = `npm run cli -- upload ./영수증 --json > result.ndjson ; echo "exit=$?"
+# 한 줄에 한 건, 마지막 줄은 요약. 안내와 경고는 표준 오류로 갑니다.
+# 종료 코드: 0 성공 · 1 일부 실패 · 2 사용법 오류 · 3 서버·네트워크 · 4 잠금·권한으로 막힘`;
+
 export default function DevelopersPage() {
   const [base, setBase] = useState("https://open-receipt.org");
   const [memo, setMemo] = useState("11월 18일 워크숍 다과 26,400원 개인 카드로 결제");
@@ -257,7 +286,26 @@ export default function DevelopersPage() {
           columns={[{ key: "k", header: "이름", renderCell: (x) => <Text type="code">{x.k}</Text> }, { key: "v", header: "내용" }]} />
         <Note>내용은 주소의 # 뒤에 둡니다. # 뒤는 서버로 전송되지 않아 접속 기록에 남지 않습니다. 값은 URL 인코딩하고, 쓸 수 없는 값은 그 칸만 버립니다. 받은 값은 초안으로 표시되어, 영수증을 올리면 에이전트가 영수증대로 바로잡을 수 있습니다. 내용 없이 /app#add만 열면 빈 지출 추가 화면이 열립니다.</Note>
 
-        <Heading level={2}>11. 더 알아보기</Heading>
+        <Heading level={2} id="cli">11. 명령줄(CLI)로 쓰기</Heading>
+        <P>화면 없이 터미널에서 같은 일을 합니다. CLI는 "화면 없는 기기 하나"로 동작해, 웹 앱을 쓰는 사람과 같은 단체 공간에서 섞여 쓸 수 있습니다. 기록은 내 컴퓨터의 폴더에 있고, 서버에는 웹 앱과 똑같이 암호문만 갑니다. 영수증 수십 장을 한꺼번에 올리거나, 다른 프로그램에서 정산을 자동으로 이어 붙일 때 씁니다.</P>
+        <CodeBlock language="bash" title="받아서 시작하기" code={cliStart} />
+        <CodeBlock language="bash" title="행사 영수증을 한꺼번에 올려 마감과 후원자 공유까지" code={cliBulk} />
+        <Table idKey="k" verticalAlign="top"
+          data={[
+            { k: "init · group create | join | status | invite | leave · sync", v: "기기를 시작하고, 단체 공간을 만들거나 초대 링크로 참여합니다. 참여 전에 링크와 암호를 확인하고, 없는 공간은 만들지 않습니다" },
+            { k: "upload <파일|폴더>…", v: "영수증 사진 여러 장을 에이전트에 맡겨 초안으로 저장합니다. 이미 올린 사진은 내용으로 알아보고 건너뛰어, 끊겨도 다시 실행하면 이어 갑니다. 한 장이 실패해도 나머지는 계속하고, 호출 제한에 걸리면 기다렸다 다시 합니다" },
+            { k: "add · list · show · confirm · approve · return · delete", v: "직접 입력, 목록과 상세, 확정, 승인, 사유를 적어 되돌리기, 삭제. 승인 규칙과 마감 잠금은 웹 앱과 같습니다" },
+            { k: "share invite | add-link | report", v: "초대 링크, 다른 결제자에게 보낼 지출 추가 링크, 결산보고서 공유 링크" },
+            { k: "close check · close · reopen · sponsor on | off | link", v: "마감 점검 에이전트, 사업 마감과 풀기, 후원자용 보기 켜고 끄기" },
+            { k: "report · backup export", v: "결산보고서(CSV)와 변조 확인용 지문, 웹 앱이 읽는 백업 파일" },
+          ]}
+          columns={[{ key: "k", header: "명령", renderCell: (x) => <Text type="code">{x.k}</Text> }, { key: "v", header: "하는 일" }]} />
+        <CodeBlock language="bash" title="다른 프로그램에서 쓰기 (--json)" code={cliJson} />
+        <Note>AI에는 가린 사본만 갑니다. 가릴 자리는 --mask 좌표나 사진 옆의 .mask.json 파일로 정하고, 원본은 이 컴퓨터에만 남습니다. 저장 위치는 ~/.open-receipt이고 단체 공간의 열쇠가 그 안에 있으니 폴더를 남과 나누지 마세요. 기본 서버는 open-receipt.org이며 --server로 직접 띄운 서버를 가리킬 수 있습니다. PDF와 아이폰 HEIC 사진은 아직 읽지 못합니다. 전체 설명은 저장소의 docs/CLI.md에 있습니다.</Note>
+        <Heading level={3}>In English</Heading>
+        <P>The command-line tool is a headless device: it joins the same shared space as people using the web app, keeps records in a folder on your computer, and sends only ciphertext to the server. Use it to upload dozens of receipts at once or to drive settlement from another program. Clone the repository, run <Text type="code">npm install</Text>, then <Text type="code">npm run cli -- --help</Text>. The commands above work as written: <Text type="code">upload</Text> sends receipts to the agent as drafts (masked copies only, resumable, skips photos already uploaded), <Text type="code">share</Text> makes invite, add-expense and report links, <Text type="code">close</Text> runs the pre-close check and closes a project, and <Text type="code">sponsor on</Text> opens the read-only sponsor view. Add <Text type="code">--json</Text> for one JSON object per line and use the exit code (0 ok, 1 partial failure, 2 usage, 3 network, 4 locked). Messages printed by the tool are in Korean.</P>
+
+        <Heading level={2}>12. 더 알아보기</Heading>
         <HStack gap={2} wrap="wrap">
           <Button label="AG-UI 프로토콜 문서" href="https://docs.ag-ui.com/" target="_blank" rel="noreferrer" />
           <Button label="HttpAgent 문서" href="https://docs.ag-ui.com/sdk/js/client/http-agent" target="_blank" rel="noreferrer" />
