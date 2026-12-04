@@ -100,8 +100,7 @@ test("한 거래로 묶기: 영수증에 거래명세서를 붙이면 한 건으
   expect(html).toContain("<figcaption>거래명세서</figcaption>");
 
   // 5. 창을 새로 열어도 사진이 남아 있다
-  await page.reload();
-  await page.getByRole("button", { name: "결산보고서" }).click();
+  await page.reload(); // 보던 화면(결산보고서)이 다시 열린다
   await expect(page.getByTestId("receipt")).toHaveCount(2);
   expect(await srcs(page)).toEqual(shown);
 
@@ -148,7 +147,8 @@ test("한 거래로 묶기: 영수증에 거래명세서를 붙이면 한 건으
   // 8. 거래명세서를 떼면 후원자 화면에서도 한 장으로 줄어든다
   await page.getByRole("button", { name: "지출 목록으로" }).click();
   await page.getByText("행사 다과").first().click();
-  await page.getByTestId("attachments").getByRole("button", { name: "떼기" }).click();
+  await page.getByTestId("attachments").getByRole("button", { name: "떼기", exact: true }).click();
+  await page.getByRole("button", { name: "떼기 확인" }).click(); // 떼기는 한 번 더 묻는다
   await expect(page.getByTestId("receipt")).toHaveCount(1);
   await page.getByRole("button", { name: "지출 목록으로" }).click();
   await syncDevice(page);

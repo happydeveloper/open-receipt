@@ -142,7 +142,9 @@ export function approveExpense(e: Expense, by: string, at: string = new Date().t
   if (deriveStatus(e) !== "pending_approval") return e;
   // 자기가 올린 지출을 승인했으면 그 사실을 이력에 적는다 (막지는 않되 숨기지 않는다).
   const own = e.submittedBy.trim() !== "" && e.submittedBy.trim() === by.trim();
-  return addLog(withStatus({ ...e, approvedBy: by, approvedAt: at }), by, own ? "승인했습니다 (직접 올린 지출)" : "승인했습니다", at);
+  // 승인되면 합치기는 굳는다. 되돌리기용 사본(mergedFrom)을 지워, 승인자가 본 구성이 그 뒤에 바뀌지 않게 한다.
+  const { mergedFrom: _merged, ...rest } = e;
+  return addLog(withStatus({ ...rest, approvedBy: by, approvedAt: at }), by, own ? "승인했습니다 (직접 올린 지출)" : "승인했습니다", at);
 }
 
 /**

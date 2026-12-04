@@ -88,8 +88,7 @@ test("장부 일: 환불 기록, 목록에서 찾기, 예산 대비 집행률", 
   for (const t of ["집행률", "남은 금액", "160,000원", "125%", "-5,000원"]) expect(html).toContain(t);
 
   // 새로 열어도 예산과 환불이 남아 있다
-  await page.reload();
-  await page.getByRole("button", { name: "결산보고서" }).click();
+  await page.reload(); // 새로 고치면 보던 화면(결산보고서)이 다시 열린다
   await expect(page.getByTestId("budget-table")).toContainText("160,000원");
   await expect(page.locator("#report-total")).toHaveText("25,500원");
 });

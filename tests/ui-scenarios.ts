@@ -36,7 +36,7 @@ export const NAV_SCENARIOS: PathScenario[] = [
   { id: "navigation/P03", title: "기록이 있는 기기는 다시 열면 바로 목록이다", path: ["nav-first", "nav-start", "nav-has"] },
   { id: "navigation/P04", title: "목록에서 모든 화면을 오간다", path: ["nav-first", "nav-start", "nav-settings", "nav-settings:back", "nav-detail", "nav-detail:back", "nav-report", "nav-report:back", "nav-bulk", "nav-bulk:back", "nav-add", "nav-add:back", "nav-review", "nav-review:back"] },
   { id: "navigation/P05", title: "상세에서 고쳐 저장하고, 검토를 거쳐 보고서를 공유한다", path: ["nav-first", "nav-start", "nav-detail", "nav-edit", "nav-saved", "nav-review-report", "nav-review-report:back", "nav-review-report", "nav-share"] },
-  { id: "navigation/P06", title: "설정에서 소개를 다시 보고, 개발자 안내로 간다", path: ["nav-first", "nav-start", "nav-settings", "nav-intro-again", "nav-start", "nav-settings", "nav-settings-dev"] },
+  { id: "navigation/P06", title: "설정에서 소개를 다시 보고, 개발자 안내로 간다", path: ["nav-first", "nav-start", "nav-settings", "nav-intro-again", "nav-intro-again:back", "nav-settings-dev"] },
   { id: "navigation/P07", title: "설정에서 단체 공간을 만들고, 다른 기기가 초대 링크로 참여한다", path: ["nav-first", "nav-start", "nav-settings", "nav-space", "nav-invite", "nav-join"] },
   { id: "navigation/P08", title: "검토에서 마감 점검을, 지출 추가에서 에이전트를 부른다", path: ["nav-first", "nav-start", "nav-review", "nav-close", "nav-review:back", "nav-add", "nav-agent"] },
 ];

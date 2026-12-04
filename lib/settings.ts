@@ -35,6 +35,11 @@ export interface Settings {
   closed: Closings;
   /** 단체가 쓰는 예산 항목 목록 (단체 공간에서 함께 쓰는 설정). 정한 적이 없으면 기본 항목. lib/categories.ts */
   categories: string[];
+  /**
+   * 후원자용 보기 링크의 차수 (단체 공간에서 함께 쓰는 설정). "링크 새로 만들기"마다 1 오른다.
+   * 0은 처음부터 쓰던 열쇠다. 차수가 오르면 예전 링크의 열쇠로는 열리지 않는다 (lib/sync-crypto.ts의 viewerWorkspace)
+   */
+  sponsorEpoch: number;
 }
 export type Budgets = Record<string, Record<string, number>>;
 /** 무엇이 들어오든 예산 모양으로 다듬는다. 0 이하나 숫자가 아닌 값은 뺀다. */
@@ -59,16 +64,25 @@ export function setBudget(s: Settings, project: string, category: string, amount
   else delete row[category];
   return { ...s, budgets: normalizeBudgets({ ...s.budgets, [project]: row }) };
 }
-export const EMPTY_SETTINGS: Settings = { org: "", submitter: "", approver: "", projects: [], funder: "", onboarded: false, role: "submitter", sponsorView: false, sponsorNames: false, submitterApproves: false, budgets: {}, closed: {}, categories: [...DEFAULT_CATEGORIES] };
-export const DEMO_SETTINGS: Settings = { org: "다온 나눔모임 (가상)", submitter: "김○○", approver: "박○○", projects: ["자원봉사자 워크숍"], funder: "", onboarded: true, role: "submitter", sponsorView: false, sponsorNames: false, submitterApproves: false, budgets: {}, closed: {}, categories: [...DEFAULT_CATEGORIES] };
+export const EMPTY_SETTINGS: Settings = { org: "", submitter: "", approver: "", projects: [], funder: "", onboarded: false, role: "submitter", sponsorView: false, sponsorNames: false, submitterApproves: false, budgets: {}, closed: {}, categories: [...DEFAULT_CATEGORIES], sponsorEpoch: 0 };
+export const DEMO_SETTINGS: Settings = { org: "다온 나눔모임 (가상)", submitter: "김○○", approver: "박○○", projects: ["자원봉사자 워크숍"], funder: "", onboarded: true, role: "submitter", sponsorView: false, sponsorNames: false, submitterApproves: false, budgets: {}, closed: {}, categories: [...DEFAULT_CATEGORIES], sponsorEpoch: 0 };
 
 const str = (v: unknown, max = 60) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+/** 후원자 링크 차수로 다듬는다. 없거나 쓸 수 없는 값은 0 (처음 열쇠). */
+export function normalizeEpoch(v: unknown): number {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 1_000_000) : 0;
+}
+/** "링크 새로 만들기": 차수를 하나 올린 설정. 다음 동기화에서 새 열쇠로 다시 올라간다. */
+export function nextSponsorLink(s: Settings): Settings {
+  return { ...s, sponsorEpoch: normalizeEpoch(s.sponsorEpoch) + 1 };
+}
 
 /** 무엇이 들어오든 Settings 모양으로 다듬는다. 길이를 자르고, 모르는 값은 기본값으로 바꾼다. */
 export function normalizeSettings(raw: unknown): Settings {
   const r = (raw && typeof raw === "object" ? raw : {}) as any;
   const projects = Array.isArray(r.projects) ? [...new Set(r.projects.map((p: unknown) => str(p)).filter(Boolean))].slice(0, 30) : [];
-  return { org: str(r.org), submitter: str(r.submitter, 30), approver: str(r.approver, 30), projects: projects as string[], funder: str(r.funder), onboarded: r.onboarded === true, role: r.role === "approver" ? "approver" : "submitter", sponsorView: r.sponsorView === true, sponsorNames: r.sponsorNames === true, submitterApproves: r.submitterApproves === true, budgets: normalizeBudgets(r.budgets), closed: normalizeClosings(r.closed), categories: normalizeCategories(r.categories) };
+  return { org: str(r.org), submitter: str(r.submitter, 30), approver: str(r.approver, 30), projects: projects as string[], funder: str(r.funder), onboarded: r.onboarded === true, role: r.role === "approver" ? "approver" : "submitter", sponsorView: r.sponsorView === true, sponsorNames: r.sponsorNames === true, submitterApproves: r.submitterApproves === true, budgets: normalizeBudgets(r.budgets), closed: normalizeClosings(r.closed), categories: normalizeCategories(r.categories), sponsorEpoch: normalizeEpoch(r.sponsorEpoch) };
 }
 export function loadSettings(kv: KV): Settings {
   try {

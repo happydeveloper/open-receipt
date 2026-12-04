@@ -51,6 +51,10 @@ test("백업: 원본 사진까지 담아 새 기기로 옮기고, 백업할 때�
   await other.getByRole("button", { name: "데모 데이터 불러오기" }).click();
   await other.getByRole("button", { name: "설정" }).click();
   await other.locator("#import").setInputFiles(path);
+  // 파일을 고르면 바로 바뀌지 않고, 파일에 든 것과 지금 있는 것을 보여 주며 묻는다
+  await expect(other.getByTestId("import-confirm")).toContainText("파일의 기록 3건 · 원본 사진 1장");
+  await expect(other.getByTestId("import-confirm")).toContainText("지금 기록 2건이 파일의 기록으로 바뀝니다.");
+  await other.getByRole("button", { name: "가져오기 확인" }).click();
   await expect(other.locator("main")).toContainText("기록 3건과 원본 사진 1장을 가져왔습니다.");
   await other.getByText("행사 다과").first().click();
   const there = other.getByTestId("receipt").first();

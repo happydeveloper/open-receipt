@@ -10,9 +10,9 @@
  * (없는 기록, 승인된 기록, 두 묶음에 겹친 기록은 버린다).
  */
 import { softenJudgment } from "./guard";
-import { isPhoto, newAttachmentId, photoKey, slotsOf } from "./photos";
+import { isPhoto, mapPhotos, newAttachmentId, photoKey, slotsOf } from "./photos";
 import { addLog, withStatus } from "./status";
-import { PAYMENT_LABEL, type Attachment, type Expense } from "./types";
+import { PAYMENT_LABEL, type Attachment, type Expense, type MergedFrom } from "./types";
 
 /** 서류 종류. 지출 에이전트가 사진을 읽을 때 함께 적는다. */
 export const DOC_TYPES = ["카드영수증", "간이영수증", "거래명세서", "주문내역", "이체확인증", "견적서", "기타"] as const;
@@ -111,15 +111,21 @@ export interface MergeResult {
  * 여러 기록을 한 건으로 합친다. main이 남고, others의 사진은 main의 자료로 붙는다.
  * main의 빈 칸은 others에서 읽힌 값으로 채운다 (이미 있는 값은 바꾸지 않는다).
  * 금액은 더하지 않는다. 같은 거래의 서류이기 때문이다.
+ *
+ * 사라지는 기록들의 사본을 남는 기록의 mergedFrom에 싣는다 (합치기 되돌리기, unmergeGroup).
+ * 사본에는 사진을 싣지 않고, 붙인 자료가 원래 어느 사진이었는지만 적는다. 사진은 남는 기록의 자료로 붙어 있다.
+ * 되돌릴 수 있는 것은 마지막으로 한 합치기 한 번이다. 이미 합친 기록에 또 합치면 앞의 합치기는 굳는다.
  */
 export function mergeGroup(main: Expense, others: Expense[], by: string, newId: () => string = newAttachmentId, at: string = new Date().toISOString()): MergeResult {
   const next: any = { ...main, aiDrafted: [...main.aiDrafted], approvedBy: undefined, approvedAt: undefined };
   const extra: Attachment[] = [...(main.evidence.extra ?? [])];
   const moves: MergeResult["moves"] = [];
+  const photos: MergedFrom["photos"] = [];
   for (const o of others) {
     for (const s of slotsOf(o)) {
       if (!isPhoto(s.image)) continue;
       const id = newId();
+      photos.push({ id, from: s.key });
       extra.push({ id, label: s.main ? o.evidence.docType || s.label : s.label, image: s.image, ...(s.original ? { original: true } : {}) });
       if (s.original) moves.push({ from: s.key, to: photoKey(main.id, id) });
     }
@@ -133,6 +139,50 @@ export function mergeGroup(main: Expense, others: Expense[], by: string, newId: 
     if (!next.guidance && o.guidance) next.guidance = o.guidance;
   }
   next.evidence = { ...main.evidence, extra };
+  // 사본에서 사진만 뺀다. 이 기기가 받지 못한 사진의 자리표시는 짧으므로 그대로 둔다.
+  next.mergedFrom = { at, records: others.map((o) => mapPhotos(o, (img) => (isPhoto(img) ? undefined : img))), photos } satisfies MergedFrom;
   const merged = addLog(withStatus(next), by, `같은 거래의 서류 ${others.length + 1}건을 한 건으로 합쳤습니다 (${[main, ...others].map((e) => e.evidence.docType || e.item || "서류").join(", ")})`, at);
   return { merged, removed: others.map((o) => o.id), moves };
+}
+
+/** 합치기를 되돌릴 수 있는 기록인지: 합칠 때 남긴 사본이 있고, 아직 승인되지 않았다. */
+export function canUnmerge(e: Expense): boolean {
+  return !e.approvedBy && Array.isArray(e.mergedFrom?.records) && e.mergedFrom.records.length > 0;
+}
+export interface UnmergeResult {
+  /** 합치기 전의 사진 구성으로 돌아간 남은 기록. mergedFrom이 없다 */
+  main: Expense;
+  /** 되살린 기록들. 목록에 다시 넣는다 */
+  restored: Expense[];
+  /** 원본 사진을 되돌릴 자리 (지금 사진 이름 → 원래 사진 이름) */
+  moves: { from: string; to: string }[];
+}
+/**
+ * 합치기를 되돌린다. 붙였던 자료를 떼어 원래 기록들로 되살린다.
+ *
+ * - 되살린 기록은 합치기 전의 내용 그대로이고, 사진은 남은 기록의 자료에서 되찾는다.
+ *   합친 뒤에 사람이 뗀 자료는 돌아오지 않는다 (그 기록의 사진 자리가 빈 채로 되살아난다).
+ * - 되살린 기록에는 새 시각(at)을 찍는다. 단체 공간에서 합칠 때 생긴 삭제 기록을 이겨야 다른 기기에서도 되살아난다
+ *   (lib/sync-merge.ts의 "지운 뒤 다시 고친 기록은 살린다" 규칙).
+ * - 남은 기록은 합칠 때 채운 빈 칸과 그 뒤에 사람이 고친 값을 그대로 둔다. 되돌아가는 것은 사진 구성뿐이다.
+ * - 되돌릴 수 없는 기록(사본이 없거나 승인됨)은 그대로 돌려준다.
+ */
+export function unmergeGroup(merged: Expense, by: string, at: string = new Date().toISOString()): UnmergeResult {
+  if (!canUnmerge(merged)) return { main: merged, restored: [], moves: [] };
+  const from = merged.mergedFrom!;
+  const attached = new Map((merged.evidence.extra ?? []).map((a) => [a.id, a]));
+  // 원래 사진 이름 → 지금 붙어 있는 자료
+  const back = new Map<string, Attachment>();
+  for (const p of Array.isArray(from.photos) ? from.photos : []) {
+    const a = attached.get(p.id);
+    if (a) back.set(p.from, a);
+  }
+  const moves: UnmergeResult["moves"] = [];
+  for (const [key, a] of back) if (a.original) moves.push({ from: photoKey(merged.id, a.id), to: key });
+  const restored = from.records.map((r) => withStatus({ ...mapPhotos(r, (img, key) => back.get(key)?.image ?? img), updatedAt: at }));
+  const gone = new Set([...back.values()].map((a) => a.id));
+  const extra = (merged.evidence.extra ?? []).filter((a) => !gone.has(a.id));
+  const { mergedFrom: _from, ...rest } = merged;
+  const main = addLog(withStatus({ ...rest, evidence: { ...merged.evidence, extra: extra.length ? extra : undefined } }), by, `합치기를 되돌렸습니다. 서류 ${restored.length}건을 다시 따로 두었습니다`, at);
+  return { main, restored, moves };
 }

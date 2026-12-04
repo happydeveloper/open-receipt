@@ -12,10 +12,10 @@ import { normalizeAmount } from "@/lib/draft";
 import { buildReport, reportToHtml, spendRate, won } from "@/lib/report";
 import { filterExpenses, isFiltering, NO_FILTER, type ListFilter } from "@/lib/search";
 import { EMPTY_SETTINGS, normalizeBudgets, normalizeSettings, setBudget } from "@/lib/settings";
-import { approvalBlock, approveExpense, confirmExpense, findDuplicates, missingFields, newExpense, openItems, returnExpense } from "@/lib/status";
+import { approvalBlock, approveExpense, attachEvidence, confirmExpense, detachEvidence, findDuplicates, missingFields, newExpense, openItems, returnExpense } from "@/lib/status";
 import { syncNow, type SyncApi, type SyncLocal } from "@/lib/sync-client";
 import { decryptText, newWorkspace, viewerWorkspace } from "@/lib/sync-crypto";
-import { clampFuture, mergeExpenses, mergeRecord, touchChanged } from "@/lib/sync-merge";
+import { clampFuture, evidenceStamps, mergeExpenses, mergeRecord, touchChanged } from "@/lib/sync-merge";
 import { clearViewImages, delImage, getDoc, getImage, getView, MemoryStore, purgeRecordImages, putDoc, putImage, putView, type SyncStore } from "@/lib/sync-store";
 import type { Expense } from "@/lib/types";
 
@@ -407,6 +407,184 @@ describe("되돌리기", () => {
     expect(a1.news).toEqual({ ...NO_NEWS, returned: 1, returnedBy: ["박대표"] });
     expect(a1.expenses[0]).toMatchObject({ purpose: "고친 목적", confirmed: false, status: "draft", returned: { by: "박대표", reason: "영수증이 흐립니다" } });
     expect((await syncNow(ws, a1, api(store), T(4))).news).toEqual(NO_NEWS);
+  });
+});
+
+describe("증빙을 세 칸으로 나눠 합치기", () => {
+  const PIC = (c: string) => "data:image/jpeg;base64," + c.repeat(600);
+  /** 대체 증빙 기록 (사유 "현장 현금 결제"). 시나리오 E20의 R3 */
+  const alt = (): Expense => ({ ...base(), evidence: { kind: "alternative", altType: "사유서", reason: "현장 현금 결제" } });
+  const stmt = { id: "s1", label: "거래명세서", image: PIC("S") };
+  const order = { id: "o1", label: "주문내역", image: PIC("O") };
+  const change = (e: Expense, next: Expense, at: string) => touchChanged([e], [next], at)[0];
+  const reason = (e: Expense, text: string, at: string) => change(e, { ...e, evidence: { ...e.evidence, reason: text } }, at);
+  const attach = (e: Expense, a: typeof stmt, at: string) => change(e, attachEvidence(e, a, "김총무", at), at);
+  const detach = (e: Expense, id: string, at: string) => change(e, detachEvidence(e, id, "김총무", at), at);
+  const both = (a: Expense, b: Expense) => [[a, b], [b, a]].map(([l, r]) => mergeExpenses([l], [r], {}, {}).expenses[0]);
+  const labels = (e: Expense) => (e.evidence.extra ?? []).map((x) => x.label);
+
+  it("바뀐 칸에만 시각을 찍는다. 자료는 한 장씩 붙인 시각과 뗀 시각을 적고, 예전 기기를 위해 가장 늦은 시각을 evidence로도 적는다", () => {
+    const r = reason(alt(), "현장 현금 결제로 영수증 미발급", T(1));
+    expect(r.fieldAt).toEqual({ "evidence.reason": T(1), evidence: T(1) });
+    const a = attach(r, stmt, T(2));
+    expect(a.fieldAt).toEqual({ "evidence.reason": T(1), "evidence.extra": T(2), "evidence.extra+s1": T(2), evidence: T(2) });
+    const d = detach(a, "s1", T(3));
+    expect(d.fieldAt).toMatchObject({ "evidence.reason": T(1), "evidence.extra": T(3), "evidence.extra+s1": T(2), "evidence.extra-s1": T(3), evidence: T(3) });
+    // 종류, 사진, 대체 자료 종류는 한 칸이다
+    const m = change(alt(), { ...alt(), evidence: { ...alt().evidence, altType: "지출결의서" } }, T(1));
+    expect(m.fieldAt).toEqual({ "evidence.main": T(1), evidence: T(1) });
+    expect(evidenceStamps(m.fieldAt)).toEqual({ "evidence.main": T(1), "evidence.reason": "", "evidence.extra": "" });
+    // 증빙이 그대로면 증빙 시각은 찍히지 않는다
+    expect(change(alt(), { ...alt(), purpose: "x" }, T(1)).fieldAt).toEqual({ purpose: T(1) });
+  });
+
+  it("E20 · 한 사람은 자료를 붙이고 다른 사람은 사유를 고치면, 어느 쪽에서 합쳐도 둘 다 남는다", () => {
+    const one = attach(alt(), stmt, T(1));
+    const two = reason(alt(), "현장 현금 결제로 영수증 미발급", T(2));
+    for (const out of both(one, two)) {
+      expect(labels(out)).toEqual(["거래명세서"]);
+      expect(out.evidence.extra![0].image).toBe(PIC("S"));
+      expect(out.evidence).toMatchObject({ kind: "alternative", altType: "사유서", reason: "현장 현금 결제로 영수증 미발급" });
+      expect(out.fieldAt).toEqual({ "evidence.reason": T(2), "evidence.extra": T(1), "evidence.extra+s1": T(1), evidence: T(2) });
+      // 서로 다른 칸이므로 덮인 값이 없다
+      expect((out.log ?? []).some((l) => l.by === "동기화")).toBe(false);
+    }
+    expect(mergeExpenses([one], [two], {}, {}).merged).toEqual(["demo-snack"]);
+    // 순서를 바꿔도(사유를 먼저, 자료를 나중에) 같다
+    for (const out of both(attach(alt(), stmt, T(2)), reason(alt(), "고친 사유", T(1)))) {
+      expect(labels(out)).toEqual(["거래명세서"]);
+      expect(out.evidence.reason).toBe("고친 사유");
+    }
+  });
+
+  it("양쪽이 서로 다른 자료를 하나씩 붙였으면 두 자료가 모두 남는다. 다시 합쳐도 늘지 않는다", () => {
+    const one = attach(alt(), stmt, T(1));
+    const two = attach(alt(), order, T(2));
+    for (const out of both(one, two)) {
+      expect(labels(out).sort()).toEqual(["거래명세서", "주문내역"]);
+      expect(mergeExpenses([out], [one], {}, {}).expenses[0].evidence.extra).toHaveLength(2);
+      expect(mergeExpenses([two], [out], {}, {}).expenses[0].evidence.extra).toHaveLength(2);
+    }
+  });
+
+  it("한쪽이 붙인 자료를 다른 쪽이 그 뒤에 뗐으면 빠진다. 그 사이 다른 쪽이 붙인 자료는 남는다", () => {
+    const start = attach(alt(), stmt, T(1));
+    const one = attach(start, order, T(2)); // 거래명세서를 가진 채 주문내역을 붙였다
+    const two = detach(start, "s1", T(3)); // 거래명세서를 뗐다
+    for (const out of both(one, two)) {
+      expect(labels(out)).toEqual(["주문내역"]);
+      // 뗀 자료는 옛 사본과 다시 합쳐도 되살아나지 않는다
+      expect(labels(mergeExpenses([out], [start], {}, {}).expenses[0])).toEqual(["주문내역"]);
+      expect(labels(mergeExpenses([start], [out], {}, {}).expenses[0])).toEqual(["주문내역"]);
+    }
+    // 모두 떼면 자료 칸이 빈다
+    expect(both(start, two).map((e) => e.evidence.extra)).toEqual([undefined, undefined]);
+  });
+
+  it("뗀 것을 되돌려 다시 붙였으면(붙인 시각이 뗀 시각보다 나중) 남는다", () => {
+    const start = attach(alt(), stmt, T(1));
+    const gone = detach(start, "s1", T(2));
+    const again = attach(gone, stmt, T(3));
+    expect(again.fieldAt).toMatchObject({ "evidence.extra+s1": T(3), "evidence.extra-s1": T(2) });
+    for (const out of both(again, gone)) expect(labels(out)).toEqual(["거래명세서"]);
+    for (const out of both(again, start)) expect(labels(out)).toEqual(["거래명세서"]);
+  });
+
+  it("같은 칸(사유)을 둘 다 고쳤으면 나중 것이 남고 덮인 값이 이력에 남는다. 종류를 바꾼 것과 사유를 고친 것은 따로 남는다", () => {
+    const one = reason(alt(), "먼저 고친 사유", T(1));
+    const two = reason(alt(), "나중에 고친 사유", T(2));
+    const logs = both(one, two).map((out) => { expect(out.evidence.reason).toBe("나중에 고친 사유"); return out.log!.map((l) => `${l.by}: ${l.text}`); });
+    expect(logs[0]).toEqual(logs[1]);
+    expect(logs[0]).toEqual(["동기화: 증빙 사유: 두 기기에서 함께 고쳐 나중에 고친 값(나중에 고친 사유)을 남겼습니다. 덮인 값: 먼저 고친 사유"]);
+    const kind = change(alt(), { ...alt(), evidence: { ...alt().evidence, altType: "지출결의서" } }, T(3));
+    for (const out of both(kind, one)) expect(out.evidence).toMatchObject({ altType: "지출결의서", reason: "먼저 고친 사유" });
+  });
+
+  it("승인된 뒤 어느 칸이든 바뀌면 승인이 풀린다 (사유, 자료)", () => {
+    const pending = { ...confirmExpense(alt(), "김총무"), updatedAt: T(0) };
+    const approved = touchChanged([pending], [approveExpense(pending, "박대표", T(2))], T(2))[0];
+    expect(approved.approvedBy).toBe("박대표");
+    for (const edited of [reason(pending, "고친 사유", T(1)), attach(pending, stmt, T(1)), reason(pending, "승인 뒤에 고친 사유", T(3))]) {
+      for (const out of both(approved, edited)) {
+        expect(out.approvedBy).toBeUndefined();
+        expect(out.status).toBe("pending_approval");
+        expect(out.log!.some((l) => l.text.includes("승인이 풀렸습니다"))).toBe(true);
+      }
+    }
+    // 증빙이 그대로면 승인은 남는다
+    for (const out of both(approved, pending)) expect(out.approvedBy).toBe("박대표");
+  });
+
+  it("E21 · evidence 시각만 있는 예전 기록은 세 칸이 모두 그 시각인 것으로 읽는다. 새 기기 둘이 사유와 자료를 각각 고치면 둘 다 남는다", () => {
+    const old: Expense = { ...alt(), evidence: { ...alt().evidence, extra: [order] }, updatedAt: T(1), fieldAt: { evidence: T(1) } };
+    expect(evidenceStamps(old.fieldAt)).toEqual({ "evidence.main": T(1), "evidence.reason": T(1), "evidence.extra": T(1) });
+    const one = reason(old, "새 기기가 고친 사유", T(2));
+    // 처음 나눠 적을 때, 바뀌지 않은 칸에는 예전 시각을 옮겨 적는다
+    expect(one.fieldAt).toEqual({ "evidence.main": T(1), "evidence.reason": T(2), "evidence.extra": T(1), evidence: T(2) });
+    const two = attach(old, stmt, T(3));
+    for (const out of both(one, two)) {
+      expect(out.evidence.reason).toBe("새 기기가 고친 사유");
+      expect(labels(out)).toEqual(["주문내역", "거래명세서"]);
+      expect(out.fieldAt!.evidence).toBe(T(3));
+    }
+  });
+
+  it("예전 형식과 섞였을 때: 예전 기기가 증빙을 나중에 고쳤으면 그쪽 증빙이 통째로 남고, 새 기기가 더 나중에 고친 칸은 새 기기 것이 남는다", () => {
+    const start = attach(alt(), stmt, T(1));
+    // 예전 기기는 증빙을 한 칸으로 본다: 자료를 떼고 사유를 고친 뒤 evidence 시각만 적는다 (세 칸의 시각은 받은 그대로 둔다)
+    const legacy = (e: Expense, evidence: Expense["evidence"], at: string): Expense => ({ ...e, evidence, updatedAt: at, fieldAt: { ...e.fieldAt, evidence: at } });
+    const oldDevice = legacy(start, { ...start.evidence, reason: "예전 기기가 고친 사유", extra: undefined }, T(3));
+    expect(evidenceStamps(oldDevice.fieldAt)).toEqual({ "evidence.main": T(3), "evidence.reason": T(3), "evidence.extra": T(3) });
+    // 새 기기가 그보다 먼저 사유를 고쳤다 → 예전 기기의 증빙이 남는다 (뗀 자료도 빠진다)
+    const earlier = reason(start, "새 기기가 먼저 고친 사유", T(2));
+    for (const out of both(oldDevice, earlier)) {
+      expect(out.evidence.reason).toBe("예전 기기가 고친 사유");
+      expect(out.evidence.extra).toBeUndefined();
+      // 뗀 시각을 남겨, 그 자료를 아직 가진 다른 새 기기와 합쳐도 되살아나지 않는다
+      expect(out.fieldAt!["evidence.extra-s1"]).toBe(T(3));
+      expect(mergeExpenses([out], [start], {}, {}).expenses[0].evidence.extra).toBeUndefined();
+    }
+    // 새 기기가 그보다 나중에 자료를 붙이고 사유를 고쳤다 → 그 칸들은 새 기기 것이 남는다
+    const later = reason(attach(start, order, T(4)), "새 기기가 나중에 고친 사유", T(5));
+    for (const out of both(oldDevice, later)) {
+      expect(out.evidence.reason).toBe("새 기기가 나중에 고친 사유");
+      expect(labels(out)).toEqual(["주문내역"]); // 거래명세서는 예전 기기가 T3에 뗐고, 주문내역은 그 뒤 T4에 붙였다
+      expect(out.fieldAt!.evidence).toBe(T(5));
+    }
+    // 예전 기기끼리는 예전과 같다: 나중에 고친 쪽의 증빙이 통째로 남는다
+    const older = legacy(alt(), { ...alt().evidence, extra: [order] }, T(2));
+    for (const out of both(oldDevice, older)) {
+      expect(out.evidence.reason).toBe("예전 기기가 고친 사유");
+      expect(out.evidence.extra).toBeUndefined();
+    }
+    for (const out of both(legacy(alt(), { ...alt().evidence, reason: "더 나중" }, T(4)), older)) expect(out.evidence).toEqual({ ...alt().evidence, reason: "더 나중" });
+  });
+
+  it("시계가 빠른 기기가 찍은 증빙 시각도 서버 시각으로 끌어내린다", () => {
+    const now = "2026-11-20T10:30:00.000Z";
+    const future = attach(alt(), stmt, "2026-12-25T00:00:00.000Z");
+    const [c] = clampFuture([future], now);
+    expect(c.fieldAt).toEqual({ "evidence.extra": now, "evidence.extra+s1": now, evidence: now });
+  });
+
+  it("단체 공간 왕복: 두 기기가 같은 기록의 자료와 사유를 각각 고친 뒤 차례로 동기화하면 세 기기 모두 자료와 사유를 본다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const a0 = await syncNow(ws, device([alt()]), api(store), T(0));
+    const b0 = await syncNow(ws, device([]), api(store), T(0));
+    const mine = attach(a0.expenses[0], stmt, T(1));
+    const theirs = reason(b0.expenses[0], "현장 현금 결제로 영수증 미발급", T(2));
+    const b1 = await syncNow(ws, { ...b0, expenses: [theirs] }, api(store), T(3));
+    const a1 = await syncNow(ws, { ...a0, expenses: [mine] }, api(store), T(4));
+    expect(a1.mergedIds).toEqual(["demo-snack"]);
+    const b2 = await syncNow(ws, b1, api(store), T(5));
+    const c = await syncNow(ws, device([]), api(store), T(6));
+    for (const d of [a1, b2, c]) {
+      expect(d.expenses[0].evidence.reason).toBe("현장 현금 결제로 영수증 미발급");
+      expect(d.expenses[0].evidence.extra).toEqual([stmt]);
+      expect(d.missingImages).toBe(0);
+    }
+    expect((await syncNow(ws, a1, api(store), T(7))).changed).toBe(false);
   });
 });
 

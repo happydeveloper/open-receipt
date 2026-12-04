@@ -104,7 +104,10 @@ test("시연 시나리오: 영수증 → 에이전트(기록·질문·검색) �
   expect(rep.suggestedFilename()).toContain("결산보고서");
   expect(await page.content()).not.toMatch(/부적법|위반입니다/);
 
+  // 새로 고치면 보던 화면(결산보고서)이 다시 열리고 기록이 남아 있다
   await page.reload();
+  await expect(page.locator("#report-total")).toHaveText("56,900원");
+  await page.getByRole("button", { name: "지출 목록으로" }).click();
   await expect(page.getByText("56,900원")).toBeVisible();
 });
 
@@ -171,8 +174,10 @@ test("처음 방문: 소개를 보고 우리 단체로 시작한 뒤 직접 기�
   await expect(page.getByText("대표 박대표")).toBeVisible();
   await page.getByRole("button", { name: "승인", exact: true }).click();
 
-  // 새로고침해도 소개가 다시 뜨지 않고 기록과 설정이 남아 있다
+  // 새로고침해도 소개가 다시 뜨지 않고(보던 검토 화면이 다시 열린다) 기록과 설정이 남아 있다
   await page.reload();
+  await expect(page.getByRole("heading", { name: "검토", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "지출 목록으로" }).click();
   await expect(page.getByText("다온 나눔모임 · 김다온")).toBeVisible();
   await expect(page.getByText("15,000원").first()).toBeVisible();
 
@@ -655,9 +660,8 @@ test("서명 원장: 혼자 쓰는 기기도 기록마다 서명을 남기고, �
   await page.getByRole("button", { name: "설정" }).click();
   await expect(page.locator("#ledger-size")).toHaveText("3줄 · 기기 1대");
   await expect(page.locator("#ledger-head")).not.toHaveText(head1);
-  // 새로고침해도 열쇠와 원장이 남는다
+  // 새로고침해도 열쇠와 원장이 남는다 (보던 설정 화면이 다시 열린다)
   await page.reload();
-  await page.getByRole("button", { name: "설정" }).click();
   await expect(page.locator("#ledger-size")).toHaveText("3줄 · 기기 1대");
 
   // 앱을 거치지 않고 저장소의 금액을 몰래 고치면, 그 내용에 서명한 기기가 없다고 드러난다
@@ -666,7 +670,8 @@ test("서명 원장: 혼자 쓰는 기기도 기록마다 서명을 남기고, �
     list.find((e: any) => e.item === "인쇄물").amount = 190000;
     localStorage.setItem("open-receipt:v1", JSON.stringify(list));
   });
-  await page.reload();
+  await page.reload(); // 보던 설정 화면이 다시 열린다
+  await page.getByRole("button", { name: "지출 목록으로" }).click();
   await page.getByText("인쇄물").click();
   await expect(page.getByTestId("detail")).toContainText("190,000원");
   await expect(page.getByTestId("detail")).toContainText("지금 내용에 서명한 기기가 없습니다");

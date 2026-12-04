@@ -64,6 +64,15 @@ export interface SyncResult extends SyncLocal {
   failedUploads: number;
 }
 export class SyncError extends Error {}
+/** 참여하려는 단체 공간이 서버에 없다. 초대 링크로 들어온 기기는 공간을 새로 만들지 않는다 (SyncOptions.mustExist) */
+export class NoSpaceError extends SyncError {}
+export interface SyncOptions {
+  /**
+   * 서버에 이 단체 공간이 이미 있어야 한다. 없으면(404) 문서를 올려 새로 만들지 않고 NoSpaceError를 던진다.
+   * 초대 링크로 참여한 뒤의 첫 동기화에 쓴다. 공간을 만드는 쪽은 주지 않는다 (첫 동기화가 문서를 만든다).
+   */
+  mustExist?: boolean;
+}
 
 /** 후원자용 보기를 닫고 서버의 사진을 지웠다는 표식 */
 const VIEW_CLEARED = "view-cleared";
@@ -75,7 +84,12 @@ async function sha256Hex(text: string): Promise<string> {
 }
 /** 지운 기록의 사진을 서버에서 지웠다는 표식의 머리말 */
 const GONE = "gone:";
-/** 올렸다는 표식에서 사진 이름을 꺼낸다. 사진 표식이 아니면 null. 표식은 "이름:길이"(가린 사진), "o:이름"(원본), "v:이름:길이"(후원자용)다. */
+/**
+ * 후원자용 자료를 어느 차수의 열쇠로 올렸는지 적는 표식의 머리말 ("view-epoch-2"). 없으면 차수 0이다.
+ * 사진 표식으로 읽히지 않게 ":"를 쓰지 않는다.
+ */
+const VIEW_EPOCH = "view-epoch-";
+/** 올렸다는 표식에서 사진 이름을 꺼낸다. 사진 표식이 아니면 null. 표식은 "이름:길이"(가린 사진), "o:이름"(원본), "v:이름:길이"(후원자용, 차수가 0보다 크면 "v:이름:길이.차수")다. */
 function photoKeyOfMark(u: string): string | null {
   if (u.startsWith("view:") || u.startsWith(GONE) || u.startsWith(DOC) || !u.includes(":")) return null;
   if (u.startsWith("o:")) return u.slice(2);
@@ -83,9 +97,10 @@ function photoKeyOfMark(u: string): string | null {
   return u.slice(0, u.lastIndexOf(":"));
 }
 const mark = (id: string, image: string) => `${id}:${image.length}`;
+const epochOf = (s: SharedSettings | undefined) => { const n = Math.floor(Number(s?.sponsorEpoch)); return Number.isFinite(n) && n > 0 ? n : 0; };
 const uniq = (list: string[]) => [...new Set(list.map((s) => s.trim()).filter(Boolean))];
 
-export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now = new Date().toISOString(), originals?: ImageBag): Promise<SyncResult> {
+export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now = new Date().toISOString(), originals?: ImageBag, opts: SyncOptions = {}): Promise<SyncResult> {
   const token = await writeToken(ws);
   let docUsage = 0;
   let clockOffset = 0;
@@ -114,7 +129,12 @@ export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now
       version = got.body.version;
     } else if (got.status !== 404) {
       throw new SyncError(got.body?.error || "단체 공간에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } else if (opts.mustExist) {
+      // 참여하는 기기는 없는 공간을 새로 만들지 않는다. 아무것도 올리지 않고 멈춘다.
+      throw new NoSpaceError("이 초대 링크의 단체 공간을 찾지 못했습니다. 초대한 분께 링크를 다시 받아 주세요.");
     }
+    // 서버 문서가 이미 알고 있는 후원자 링크 차수. 문서를 받지 않았으면(없거나 그대로) 모른다.
+    const serverEpoch = remoteText ? epochOf(remote.shared) : -1;
 
     const have = imagesOf(local.expenses);
     // 시계가 빠른 기기가 찍은 "미래"의 시각은 서버의 지금으로 끌어내린 뒤 합친다.
@@ -125,7 +145,9 @@ export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now
     const base = remoteNewer ? remote.shared : local.shared;
     // 마감 기록은 통째로 덮어쓰지 않고 사업마다 나중 것을 남긴다. 한 기기가 다른 설정을 바꾸는 사이에 다른 기기가 한 마감이 사라지면 안 된다.
     const closed = mergeClosings(local.shared.closed, remote.shared.closed);
-    const shared: SharedSettings = { ...base, projects: uniq([...base.projects, ...(remoteNewer ? local.shared.projects : remote.shared.projects)]), ...(Object.keys(closed).length ? { closed } : {}) };
+    // 후원자 링크 차수는 큰 쪽이 남는다. 한 기기가 링크를 새로 만든 것을 다른 기기의 설정 변경이 되돌리면 예전 링크가 되살아난다.
+    const epoch = Math.max(epochOf(local.shared), epochOf(remote.shared));
+    const shared: SharedSettings = { ...base, projects: uniq([...base.projects, ...(remoteNewer ? local.shared.projects : remote.shared.projects)]), ...(Object.keys(closed).length ? { closed } : {}), ...(epoch > 0 ? { sponsorEpoch: epoch } : {}) };
     const sharedAt = remoteNewer ? remote.sharedAt : local.sharedAt || now;
 
     // 원장: 받은 사본을 검증해 합친다. 내 사본이 더 길면 내 것이 올라가 다른 기기가 따라잡는다.
@@ -217,10 +239,31 @@ export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now
     if (viewOn) for (const p of new Set(expenses.map((e) => e.project).filter(Boolean))) prints[p] = await recordsFingerprint(expenses.filter((e) => e.project === p));
     const proof = viewOn ? { ledger: await summarize(led.ledger), prints } : undefined;
     const bundle = buildViewBundle(expenses, shared.org, { enabled: viewOn, showNames: shared.sponsorNames === true, budgets: shared.budgets, closed: shared.closed }, now, proof);
-    const bundleSig = `view:${JSON.stringify({ ...bundle, publishedAt: "" }).length}:${viewOn}:${JSON.stringify(bundle.projects.map((p) => [p.project, p.report.total, p.report.count, p.receipts.length, p.report.openItems.length, p.report.approvedTotal, p.report.budgetTotal, p.report.byCategory.map((c) => c.budget ?? 0).join(",")]))}`;
+    const bundleBase = `view:${JSON.stringify({ ...bundle, publishedAt: "" }).length}:${viewOn}:${JSON.stringify(bundle.projects.map((p) => [p.project, p.report.total, p.report.count, p.receipts.length, p.report.openItems.length, p.report.approvedTotal, p.report.budgetTotal, p.report.byCategory.map((c) => c.budget ?? 0).join(",")]))}`;
+    // 후원자 링크 차수가 바뀌었으면("링크 새로 만들기") 예전 열쇠로 올린 것을 치우고 새 열쇠로 모두 다시 올린다.
+    const viewer = await viewerWorkspace(ws, epoch);
+    const upEpoch = Math.max(0, ...[...uploaded].filter((u) => u.startsWith(VIEW_EPOCH)).map((u) => Number(u.slice(VIEW_EPOCH.length)) || 0));
+    if (viewOn && epoch !== upEpoch) {
+      const mine = [...uploaded].filter((u) => u.startsWith("v:") || u.startsWith("view:"));
+      // 서버의 후원자용 사진을 모두 지운다. 이 기기에 없는 사진도 예전 열쇠로 남아 있으면 안 된다.
+      // 서버 문서가 이미 새 차수를 알고 있으면 다른 기기가 새 열쇠로 올리기 시작했을 수 있으므로 지우지 않고, 아래에서 내 사진만 새 열쇠로 덮어쓴다.
+      const cleared = !mine.length || serverEpoch === epoch || (await api.clearView(ws.id, token)).status === 200;
+      // 지우지 못했으면 표식을 그대로 두어 다음 동기화 때 다시 지운다. 그래도 아래에서 보고서와 사진은 새 열쇠로 덮어쓴다 (표식에 차수가 들어 있다).
+      if (cleared) {
+        for (const u of [...uploaded]) if (u.startsWith("v:") || u.startsWith("view:") || u.startsWith(VIEW_EPOCH)) uploaded.delete(u);
+        if (epoch > 0) uploaded.add(`${VIEW_EPOCH}${epoch}`);
+      }
+    }
+    const bundleSig = `${bundleBase}${epoch > 0 ? `:e${epoch}` : ""}`;
     const hadView = [...uploaded].some((u) => u.startsWith("view:"));
-    if ((viewOn || hadView) && !uploaded.has(bundleSig)) {
-      const viewer = await viewerWorkspace(ws);
+    let putBundle = (viewOn || hadView) && !uploaded.has(bundleSig);
+    if (viewOn && epoch > 0 && !putBundle) {
+      // 차수를 모르는 예전 버전의 기기가 처음 열쇠(차수 0)로 보고서를 다시 올렸을 수 있다. 그러면 새 링크가 열리지 않고 예전 링크가 되살아난다.
+      // 서버의 보고서가 지금 열쇠로 풀리지 않으면 다시 덮는다. 차수를 올린 공간에서만 확인한다 (읽기 한 번).
+      const cur = await api.getView(ws.id);
+      if (cur.status === 404 || (cur.status === 200 && (typeof cur.body?.data !== "string" || (await decryptText(viewer, cur.body.data)) === null))) putBundle = true;
+    }
+    if (putBundle) {
       const res = await api.putView(ws.id, token, { data: await encryptText(viewer, JSON.stringify(bundle)) });
       if (res.status === 200) {
         for (const u of [...uploaded]) if (u.startsWith("view:")) uploaded.delete(u);
@@ -230,11 +273,11 @@ export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now
     // 후원자용 사진은 보고서 묶음과 따로 챙긴다. 보고서가 그대로여도, 지난번에 올리지 못한 사진이나
     // 바꿔 붙인 사진은 이번에 올린다 (예전에는 보고서가 바뀔 때만 올려서 사진이 빠진 채 남을 수 있었다).
     const viewMarks = [...uploaded].filter((u) => u.startsWith("v:"));
+    const viewMark = (key: string, img: string) => `v:${key}:${img.length}${epoch > 0 ? `.${epoch}` : ""}`;
     if (viewOn) {
-      const viewer = await viewerWorkspace(ws);
       const wanted = viewImages(expenses);
       for (const [key, img] of wanted) {
-        const m = `v:${key}:${img.length}`;
+        const m = viewMark(key, img);
         if (uploaded.has(m)) continue;
         const up = await api.putImage(ws.id, key, token, { data: await encryptText(viewer, img) }, "view");
         if (up.status === 200) uploaded.add(m);
@@ -243,7 +286,7 @@ export async function syncNow(ws: Workspace, local: SyncLocal, api: SyncApi, now
       // 지운 기록이나 뗀 자료의 사진은 후원자용 자리에서도 지운다.
       for (const m of viewMarks) {
         const key = m.slice(2, m.lastIndexOf(":"));
-        if (wanted.has(key)) { if (m !== `v:${key}:${wanted.get(key)!.length}`) uploaded.delete(m); continue; }
+        if (wanted.has(key)) { if (m !== viewMark(key, wanted.get(key)!)) uploaded.delete(m); continue; }
         const res = await api.delImage(ws.id, key, token, "view");
         if (res.status === 200) uploaded.delete(m);
       }

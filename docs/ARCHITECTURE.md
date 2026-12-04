@@ -43,7 +43,7 @@
 | 경로 | 파일 | 내용 |
 | --- | --- | --- |
 | `/`, `/en` | `app/page.tsx`, `app/en/page.tsx` | 소개 페이지 (한국어, 영어). 화면은 `app/landing-view.tsx`, 문장은 `lib/copy/landing.<언어>.ts` |
-| `/app` | `app/app/page.tsx` | 앱 본체. 화면 여덟 개(소개, 목록, 지출 추가, 여러 장 올리기, 검토, 결산보고서, 기록 상세, 설정)가 이 파일 하나에 있습니다. 파일 머리에 구성이 적혀 있습니다 |
+| `/app` | `app/app/page.tsx` | 앱 본체의 틀. 어느 화면을 그릴지만 정합니다. 화면(소개, 참여, 목록, 지출 추가, 여러 장 올리기, 검토, 결산보고서, 기록 상세, 설정)은 `app/app/screens/`에 하나씩 있고, 여러 화면이 함께 쓰는 동작은 `screens/actions.ts`, 화면을 옮겨도 남는 입력값은 `screens/inputs.ts`에 있습니다. 기록, 원장, 단체 공간, 에이전트 실행, 복구 지점, 적던 지출, 주소는 `app/app/state/`의 모듈이 하나씩 맡습니다. 화면 이름은 주소(`/app?view=…`)에 실리고 주소는 `state/history.ts`로만 씁니다 |
 | `/r#…` | `app/r/page.tsx` | 공유받은 결산보고서 (읽기 전용) |
 | `/v#…` | `app/v/page.tsx` | 후원자용 보기 (읽기 전용) |
 | `/guide`, `/en/guide` | `app/guide/page.tsx`, `app/en/guide/page.tsx` | 역할별 사용 안내 (한국어, 영어). 화면은 `app/guide-view.tsx`, 문장은 `lib/copy/guide.<언어>.ts`. 화면 사진은 `e2e/guide-shots.spec.ts`가 만든다 |
@@ -124,7 +124,7 @@
 
 영수증을 올려 승인되기까지입니다.
 
-1. **사진과 가림** (`app/app/page.tsx`). 사진을 긴 변 1600px 이하로 줄이고, 사용자가 그린 상자를 검게 덮은 사본을 만듭니다(`lib/mask.ts`). 원본은 이 기기의 IndexedDB에만 둡니다.
+1. **사진과 가림** (`app/app/screens/add.tsx`, `app/app/state/photo.ts`). 사진을 긴 변 1600px 이하로 줄이고, 사용자가 그린 상자를 검게 덮은 사본을 만듭니다(`lib/mask.ts`). 원본은 이 기기의 IndexedDB에만 둡니다.
 2. **에이전트 실행**. 화면이 `@ag-ui/client`의 `HttpAgent`로 `/api/agent/expense`를 부릅니다. 가린 사진, 메모, 지금까지의 기록 값, 사람이 넣어 잠긴 필드 목록을 보냅니다. 서버는 모델을 부르기 직전에 글 속의 사람 이름과 번호를 자리표로 바꾸고(`lib/privacy.ts`, `lib/agent.ts`의 `runLoop`), 받은 답의 자리표를 원래 값으로 되돌립니다. 기록과 화면에는 원래 값이, 모델 쪽에는 자리표만 있습니다.
 3. **도구 반복** (`lib/agent.ts`의 `runLoop`). 모델이 도구를 고르면 서버가 실행하고 결과를 돌려주기를 되풀이합니다. 도구는 기록 채우기, 지난 기록 조회, 묶음 점검, 사용자에게 묻기, 공개 지침 검색, 마무리 여섯 가지입니다. 승인하거나 확정하는 도구는 없습니다.
 4. **질문**. 모델이 `ask_user`를 부르면 서버는 답하지 않고 실행을 끝냅니다. 화면이 질문 카드를 띄우고, 답을 대화에 붙여 다음 실행을 시작합니다. 서버는 실행 사이에 아무것도 기억하지 않습니다.
@@ -142,7 +142,7 @@
 | --- | --- | --- |
 | 상태는 사람의 확정·승인으로만 바뀐다. 에이전트에는 그런 도구가 없다 | `lib/status.ts`, `lib/agent.ts` | `tests/core.test.ts` T-15 |
 | 사람이 넣은 값은 에이전트가 덮어쓰지 못한다 | `lib/agent.ts`, `lib/flow.ts` | `tests/agent.test.ts`, `tests/core.test.ts` |
-| AI에는 가린 사진만 간다. 원본은 기기와 구성원에게만 있다 | `app/app/page.tsx`, `lib/originals.ts` | `e2e/demo.spec.ts` |
+| AI에는 가린 사진만 간다. 원본은 기기와 구성원에게만 있다 | `app/app/screens/add.tsx`, `app/app/state/use-expense-agent.ts`, `lib/originals.ts` | `e2e/demo.spec.ts` |
 | 모델과 검색으로 나가는 글에 사람 이름과 번호가 없다 | `lib/privacy.ts`, `lib/agent.ts` | `tests/privacy.test.ts` |
 | "확인할 자료"에는 검색 결과에 실제로 있는 주소만 달린다 | `lib/agent.ts`의 `validChecklist` | `tests/agent.test.ts` |
 | 적법·위반 같은 판정을 하지 않는다 | `lib/guard.ts` | `tests/core.test.ts` T-11 |
@@ -191,7 +191,7 @@
 | 다른 모델 제공자로 바꾸기 | `lib/liner.ts`의 `chatWithTools`, `searchWeb` 두 함수 |
 | 다른 저장소로 바꾸기 | `lib/sync-store.ts`의 `SyncStore` 인터페이스를 구현 |
 | 결산보고서 항목 | `lib/report.ts`(자료와 HTML), `app/report-view.tsx`(화면) |
-| 화면 문구와 배치 | `app/app/page.tsx`. Astryx 부품을 씁니다([CONTRIBUTING.md](../CONTRIBUTING.md)) |
+| 화면 문구와 배치 | `app/app/screens/`. Astryx 부품을 씁니다([CONTRIBUTING.md](../CONTRIBUTING.md)) |
 
 ## 화면이 깨졌을 때
 
@@ -207,5 +207,6 @@
 - 호출 제한은 서버 인스턴스의 메모리에 있어 정확한 상한이 아닙니다.
 - 사업 마감은 화면 수준의 잠금입니다. 마감을 아직 받지 못한 기기가 고친 것은 들어올 수 있고, 그런 기록은 "마감 뒤에 바뀐 기록"으로 드러냅니다.
 - 내용 보안 정책은 페이지가 자료를 보낼 수 있는 곳을 좁히지만, Next.js가 페이지에 써넣는 스크립트 때문에 `script-src`에 `'unsafe-inline'`이 남아 있습니다.
-- `app/app/page.tsx`가 한 파일에 1,400줄입니다. 화면별로 나누는 것이 다음 정리 대상입니다.
+- 규칙만 들어와 있고 화면이 아직 쓰지 않는 것이 있습니다: 합친 기록 되돌리기(`lib/group.ts`의 `unmergeGroup`), 후원자 링크 차수(`lib/settings.ts`의 `nextSponsorLink`), 없는 공간을 만들지 않는 참여(`lib/sync-client.ts`의 `mustExist`).
+- 기록을 통째로 바꾸기 전의 복구 지점은 공간마다 하나뿐이고, 되돌리면 그 뒤에 올린 기록은 사라집니다. 마감된 사업이 든 백업을 가져오면 그 사업의 기록 가운데 이 기기에 없던 것은 마감 잠금에 걸려 들어오지 않습니다.
 - 영수증 사진의 해시는 원장에 남지만, 사진이 바뀌었는지 보여 주는 화면은 없습니다.

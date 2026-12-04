@@ -6,12 +6,15 @@
  * - 지운 기록은 삭제 기록(tombstone)으로 남겨, 다른 기기의 옛 사본이 되살리지 못하게 한다.
  *   단, 지운 뒤에 다른 기기에서 다시 고친 기록은 살린다.
  * - 사진은 문서에 넣지 않고 IMAGE_REF 표시만 둔다. 사진은 건별로 따로 올린다.
+ * - 증빙은 세 칸으로 나눠 합친다: 종류와 사진(evidence.main), 사유(evidence.reason), 함께 묶은 자료(evidence.extra).
+ *   한 사람이 자료를 붙이는 동안 다른 사람이 사유를 고쳐도 둘 다 남는다. 자료는 한 장씩 따로 합친다.
  */
+import { evidenceLabel } from "./csv";
 import { fieldLabel, showValue } from "./history";
 import { isPhoto, mapPhotos, photosOf } from "./photos";
 import { withStatus } from "./status";
 import type { Ledger } from "./ledger";
-import type { Expense } from "./types";
+import type { Attachment, Evidence, Expense } from "./types";
 
 /** 삭제 기록: 지운 기록의 id → 지운 시각. 다른 기기에서 되살아나지 않게 한다. */
 export type Tombstones = Record<string, string>;
@@ -32,6 +35,8 @@ export interface SharedSettings {
   closed?: Record<string, { at: string; by: string; open?: boolean }>;
   /** 단체가 쓰는 예산 항목 목록 (lib/categories.ts) */
   categories?: string[];
+  /** 후원자용 보기 링크의 차수. 없으면 0. 두 기기의 값이 다르면 큰 쪽이 남는다 (lib/sync-crypto.ts의 viewerWorkspace) */
+  sponsorEpoch?: number;
 }
 export interface SyncDoc {
   v: 1;
@@ -69,10 +74,13 @@ export const DOC_LIMIT = 3_000_000;
  */
 export function slimGuidance(list: Expense[]): Expense[] {
   return list.map((e) => {
-    if (!e.guidance?.sources.length) return e;
-    const used = new Set(e.guidance.checklist.map((c) => c.sourceUrl));
-    const sources = e.guidance.sources.filter((s) => used.has(s.url)).map((s) => (s.description ? { ...s, description: "" } : s));
-    return sources.length === e.guidance.sources.length && sources.every((s, i) => s === e.guidance!.sources[i]) ? e : { ...e, guidance: { ...e.guidance, sources } };
+    // 합치기 되돌리기용 사본(mergedFrom)에 든 기록도 같은 방식으로 가볍게 한다.
+    const kept = e.mergedFrom?.records?.length ? slimGuidance(e.mergedFrom.records) : undefined;
+    const base = kept && kept.some((r, i) => r !== e.mergedFrom!.records[i]) ? { ...e, mergedFrom: { ...e.mergedFrom!, records: kept } } : e;
+    if (!base.guidance?.sources.length) return base;
+    const used = new Set(base.guidance.checklist.map((c) => c.sourceUrl));
+    const sources = base.guidance.sources.filter((s) => used.has(s.url)).map((s) => (s.description ? { ...s, description: "" } : s));
+    return sources.length === base.guidance.sources.length && sources.every((s, i) => s === base.guidance!.sources[i]) ? base : { ...base, guidance: { ...base.guidance, sources } };
   });
 }
 
@@ -83,11 +91,63 @@ const time = (s?: string) => (s ? Date.parse(s) || 0 : 0);
 
 /** 내용에 해당하는 칸. 승인자가 본 내용이 바뀌었는지 따질 때도 이 목록을 쓴다. */
 const CONTENT = ["date", "item", "amount", "merchant", "purpose", "project", "budgetCategory", "paymentMethod", "payer", "reimbursement", "evidence", "summary"] as const;
-/** 칸 단위로 합치는 칸. 승인(approvedBy, approvedAt)은 한 덩어리로 따로 다룬다. */
-const FIELDS = [...CONTENT, "confirmed", "submittedBy", "guidance", "returned"] as const;
+/**
+ * 칸 단위로 합치는 칸. 승인(approvedBy, approvedAt)은 한 덩어리로, 증빙은 세 칸으로 따로 다룬다.
+ * mergedFrom(합치기 되돌리기용 사본)은 내용이 아니지만, 합친 쪽·되돌린 쪽·승인한 쪽의 것이 남도록 칸처럼 합친다.
+ */
+const FIELDS = [...CONTENT.filter((f) => f !== "evidence"), "confirmed", "submittedBy", "guidance", "returned", "mergedFrom"] as const;
+/** 두 기기가 함께 고쳤을 때 덮인 값을 이력에 적지 않는 칸 */
+const QUIET = ["confirmed", "submittedBy", "guidance", "returned", "mergedFrom"];
 const APPROVAL = "approvedBy";
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const bare = (e: Expense) => JSON.stringify({ ...e, updatedAt: undefined, fieldAt: undefined });
+
+/* ---------- 증빙의 세 칸 ---------- */
+/** 예전 기기가 쓰는 증빙 시각의 이름. 새 기기도 세 칸 가운데 가장 늦은 시각을 여기에 함께 적는다 */
+const EVIDENCE = "evidence";
+/** 종류, 사진, 대체 자료 종류, 서류 종류 */
+const EV_MAIN = "evidence.main";
+const EV_REASON = "evidence.reason";
+/** 함께 묶은 자료 목록 */
+const EV_EXTRA = "evidence.extra";
+const EV_PARTS = [EV_MAIN, EV_REASON, EV_EXTRA] as const;
+type EvPart = (typeof EV_PARTS)[number];
+/** 자료 한 장을 붙인 시각과 뗀 시각의 이름. 뗀 자료가 다른 기기의 옛 사본에서 되살아나지 않게 뗀 시각을 남긴다 */
+const attachedKey = (id: string) => `${EV_EXTRA}+${id}`;
+const detachedKey = (id: string) => `${EV_EXTRA}-${id}`;
+const isExtraMark = (k: string) => k.startsWith(`${EV_EXTRA}+`) || k.startsWith(`${EV_EXTRA}-`);
+const later = (a = "", b = "") => (time(b) > time(a) ? b : a);
+
+const mainOf = (ev: Evidence) => ({ kind: ev.kind, image: ev.image, original: ev.original, altType: ev.altType, docType: ev.docType });
+const partOf = (e: Expense, p: EvPart): unknown => (p === EV_MAIN ? mainOf(e.evidence) : p === EV_REASON ? e.evidence.reason ?? "" : e.evidence.extra ?? []);
+
+/**
+ * 예전 기기가 증빙을 마지막으로 고친 사본인지. 그렇다면 그 시각을, 아니면 ""를 돌려준다.
+ * 예전 기기는 세 칸을 모르고 `evidence` 한 칸에만 시각을 적으므로, 그 시각이 세 칸의 어느 것보다 늦다.
+ */
+function wholeEvidenceAt(fieldAt?: Record<string, string>): string {
+  const whole = fieldAt?.[EVIDENCE] ?? "";
+  return whole && EV_PARTS.every((p) => time(whole) > time(fieldAt?.[p])) ? whole : "";
+}
+/**
+ * 증빙 세 칸의 시각. `evidence`만 있는 예전 기록은 세 칸이 모두 그 시각인 것으로 읽는다.
+ * 세 칸의 시각이 있어도 예전 기기가 그 뒤에 증빙을 고쳤으면(`evidence`가 더 늦으면) 역시 세 칸 모두 그 시각이다.
+ */
+export function evidenceStamps(fieldAt?: Record<string, string>): Record<EvPart, string> {
+  const whole = wholeEvidenceAt(fieldAt);
+  const at = (p: EvPart) => whole || (fieldAt?.[p] ?? "");
+  return { [EV_MAIN]: at(EV_MAIN), [EV_REASON]: at(EV_REASON), [EV_EXTRA]: at(EV_EXTRA) };
+}
+/** 세 칸의 시각을 적는다. 예전 기기가 읽을 수 있게 가장 늦은 시각을 `evidence`로도 적는다. */
+function writeEvidenceStamps(fieldAt: Record<string, string>, stamps: Record<EvPart, string>): void {
+  let latest = "";
+  for (const p of EV_PARTS) {
+    if (stamps[p]) fieldAt[p] = stamps[p];
+    else delete fieldAt[p];
+    latest = later(latest, stamps[p]);
+  }
+  if (latest) fieldAt[EVIDENCE] = latest;
+}
 
 /**
  * 바뀐 기록에 시각을 찍는다. 이전 목록과 내용이 같은 기록은 그대로 둔다.
@@ -101,6 +161,16 @@ export function touchChanged(prev: Expense[], next: Expense[], now = new Date().
     if (!old) return { ...e, updatedAt: now };
     const fieldAt = { ...(e.fieldAt ?? {}) };
     for (const f of FIELDS) if (!same(old[f], e[f])) fieldAt[f] = now;
+    // 증빙은 바뀐 칸에만 시각을 찍는다. 자료는 한 장씩, 붙인 시각과 뗀 시각을 따로 적는다.
+    const changed = EV_PARTS.filter((p) => !same(partOf(old, p), partOf(e, p)));
+    if (changed.length) {
+      const stamps = evidenceStamps(fieldAt);
+      for (const p of changed) stamps[p] = now;
+      writeEvidenceStamps(fieldAt, stamps);
+      const was = new Set((old.evidence.extra ?? []).map((a) => a.id)), is = new Set((e.evidence.extra ?? []).map((a) => a.id));
+      for (const id of is) if (!was.has(id)) fieldAt[attachedKey(id)] = now;
+      for (const id of was) if (!is.has(id)) fieldAt[detachedKey(id)] = now;
+    }
     if (!same([old.approvedBy, old.approvedAt], [e.approvedBy, e.approvedAt])) fieldAt[APPROVAL] = now;
     return { ...e, updatedAt: now, ...(Object.keys(fieldAt).length ? { fieldAt } : {}) };
   });
@@ -124,7 +194,7 @@ export function mergeRecord(win: Expense, lose: Expense): { expense: Expense; mi
   // 두 기기가 같은 칸을 서로 다르게 고쳤으면 한쪽 값은 덮인다. 무엇이 남고 무엇이 덮였는지 이력에 적어 둔다.
   const clashes: { at: string; by: string; text: string }[] = [];
   for (const f of FIELDS) {
-    if (stamp(win, f) > 0 && stamp(lose, f) > 0 && !same(win[f], lose[f]) && f !== "confirmed" && f !== "submittedBy" && f !== "guidance" && f !== "returned") {
+    if (stamp(win, f) > 0 && stamp(lose, f) > 0 && !same(win[f], lose[f]) && !QUIET.includes(f)) {
       const [kept, dropped] = takes(f) ? [lose, win] : [win, lose];
       const a = showValue(kept, f), b = showValue(dropped, f);
       if (a !== b) clashes.push({ at: kept.fieldAt![f], by: "동기화", text: `${fieldLabel(f)}: 두 기기에서 함께 고쳐 나중에 고친 값(${a})을 남겼습니다. 덮인 값: ${b}` });
@@ -137,6 +207,56 @@ export function mergeRecord(win: Expense, lose: Expense): { expense: Expense; mi
     // AI가 채운 값이라는 표시도 값을 가져온 쪽을 따른다.
     out.aiDrafted = out.aiDrafted.filter((k: string) => k !== f);
     if (lose.aiDrafted.includes(f)) out.aiDrafted.push(f);
+  }
+  // 증빙: 세 칸을 따로 본다. lose가 증빙에 시각을 남긴 적이 없으면 win의 것을 그대로 둔다.
+  const loseMarks = Object.keys(lose.fieldAt ?? {}).some((k) => k === EVIDENCE || k.startsWith(`${EVIDENCE}.`));
+  if (loseMarks) {
+    const ws = evidenceStamps(win.fieldAt), ls = evidenceStamps(lose.fieldAt);
+    const evidence: Evidence = { ...win.evidence };
+    const stamps = { ...ws };
+    for (const p of [EV_MAIN, EV_REASON] as const) {
+      const differ = !same(partOf(win, p), partOf(lose, p));
+      const take = time(ls[p]) > 0 && time(ls[p]) > time(ws[p]);
+      if (differ && time(ws[p]) > 0 && time(ls[p]) > 0) {
+        const [kept, dropped] = take ? [lose, win] : [win, lose];
+        const show = (e: Expense) => (p === EV_MAIN ? evidenceLabel({ ...e, evidence: { ...e.evidence, extra: undefined } }) : e.evidence.reason?.trim() || "없음");
+        const a = show(kept), b = show(dropped);
+        if (a !== b) clashes.push({ at: take ? ls[p] : ws[p], by: "동기화", text: `${p === EV_MAIN ? "증빙" : "증빙 사유"}: 두 기기에서 함께 고쳐 나중에 고친 값(${a})을 남겼습니다. 덮인 값: ${b}` });
+      }
+      if (!take) continue;
+      stamps[p] = ls[p];
+      if (!differ) continue;
+      if (p === EV_MAIN) Object.assign(evidence, mainOf(lose.evidence));
+      else evidence.reason = lose.evidence.reason;
+      mixed = true;
+    }
+    // 자료는 한 장씩 합친다: 양쪽에서 붙인 자료는 모두 남고, 뗀 자료는 뗀 시각이 붙인 시각보다 나중일 때만 빠진다.
+    const marks: Record<string, string> = {};
+    for (const src of [win.fieldAt ?? {}, lose.fieldAt ?? {}]) for (const [k, at] of Object.entries(src)) if (isExtraMark(k)) marks[k] = later(marks[k], at);
+    const wholeAt = { win: wholeEvidenceAt(win.fieldAt), lose: wholeEvidenceAt(lose.fieldAt) };
+    const lists = { win: win.evidence.extra ?? [], lose: lose.evidence.extra ?? [] };
+    const has = { win: new Set(lists.win.map((a) => a.id)), lose: new Set(lists.lose.map((a) => a.id)) };
+    const extra: Attachment[] = [];
+    for (const side of ["win", "lose"] as const) {
+      const other = side === "win" ? "lose" : "win";
+      for (const a of lists[side]) {
+        if (side === "lose" && has.win.has(a.id)) continue; // 양쪽에 다 있으면 win의 것을 쓴다
+        // 붙인 시각: 표시가 없으면, 예전 기기가 통째로 적은 사본은 그 시각, 그 밖에는 처음부터 있던 것(0)으로 본다.
+        const attachedAt = later(marks[attachedKey(a.id)], has[other].has(a.id) ? "" : wholeAt[side]);
+        // 예전 기기는 뗀 시각을 남기지 않는다. 예전 기기가 증빙을 고친 사본에 이 자료가 없고, 그 시각이 붙인 시각보다 늦으면 뗀 것으로 본다.
+        if (!has[other].has(a.id) && time(wholeAt[other]) > time(attachedAt)) marks[detachedKey(a.id)] = later(marks[detachedKey(a.id)], wholeAt[other]);
+        if (time(marks[detachedKey(a.id)]) > time(attachedAt)) continue;
+        extra.push(a);
+      }
+    }
+    stamps[EV_EXTRA] = later(ws[EV_EXTRA], ls[EV_EXTRA]);
+    if (!same(extra.map((a) => a.id), lists.win.map((a) => a.id))) {
+      evidence.extra = extra.length ? extra : undefined;
+      mixed = true;
+    }
+    out.evidence = evidence;
+    writeEvidenceStamps(fieldAt, stamps);
+    Object.assign(fieldAt, marks);
   }
   let approvedFrom = win;
   if (takes(APPROVAL)) {

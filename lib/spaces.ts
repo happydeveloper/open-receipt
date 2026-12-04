@@ -11,6 +11,7 @@
 import { LEDGER_KEY } from "./ledger";
 import type { ImageBag } from "./originals";
 import { slotsOf } from "./photos";
+import { dropPoint, loadPoint, pointPhotoKeys, type PointStore } from "./restore";
 import { BACKUP_KEY, SETTINGS_KEY, normalizeSettings } from "./settings";
 import { STORAGE_KEY, type KV } from "./storage";
 import { inviteCode, isLocked } from "./sync-crypto";
@@ -131,14 +132,20 @@ export function spaceOfWorkspace(kv: KV, s: Spaces, workspaceId: string): string
 /**
  * 한 공간이 이 기기에 둔 것을 모두 지운다 (기록, 설정, 연결, 원장, 사진).
  * 서버의 단체 공간과 다른 기기의 기록은 건드리지 않는다.
+ * points(복구 지점 보관함, lib/restore.ts)를 주면 이 공간의 복구 지점과 그 지점만 가리키던 사진도 함께 지운다.
  */
-export async function wipeSpace(kv: KV, slot: string, bags: ImageBag[]): Promise<void> {
+export async function wipeSpace(kv: KV, slot: string, bags: ImageBag[], points?: PointStore): Promise<void> {
   const own = scopedKV(kv, slot);
   let keys: string[] = [];
   try {
     const l = JSON.parse(own.getItem(STORAGE_KEY) ?? "[]");
     if (Array.isArray(l)) keys = l.flatMap((e: any) => (e && typeof e.id === "string" ? [e.id, ...slotsOf(e).map((s) => s.key)] : []));
   } catch { /* 목록을 읽지 못하면 사진은 남는다. 기록과 설정은 아래에서 지운다 */ }
+  if (points) {
+    // 통째로 바꾼 뒤에는 목록에 없는 사진이 복구 지점 때문에 보관함에 남아 있다.
+    keys = [...keys, ...pointPhotoKeys(await loadPoint(points, slot))];
+    await dropPoint(points, slot);
+  }
   for (const bag of bags) {
     const mine = scopedBag(bag, () => slot);
     for (const k of new Set(keys)) await mine.del(k);

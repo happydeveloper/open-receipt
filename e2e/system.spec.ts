@@ -100,7 +100,7 @@ test.describe("상태도: 지출 추가 화면 [add-flow]", () => {
           await click(page, "이 지출에 붙이기");
           await expect(page.getByText("자료를 이 지출에 붙였습니다")).toBeVisible();
         },
-        "add-attached:cancel": () => click(page, "취소"),
+        "add-attached:cancel": () => click(page, "그만두기"),
       };
       await walk("add-flow", s, at, go);
       // 화면이 보낸 요청 수는 "맡기기·답하기·다시 시도"를 누른 횟수와 같다. 그 밖에는 에이전트를 부르지 않는다.

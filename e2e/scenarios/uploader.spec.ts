@@ -18,8 +18,9 @@ test("U-11 사진도 PDF도 아닌 파일은 받지 않고 이유를 알려 준�
   await expect(page.getByAltText("올린 영수증 미리보기")).toBeVisible();
   await expect(page.locator('.astryx-banner[data-status="error"]')).toHaveCount(0);
   await expect(next).toBeEnabled();
-  // 취소하면 아무것도 저장되지 않는다
-  await page.getByRole("button", { name: "취소" }).click();
+  // 그만두고 버리면 아무것도 저장되지 않는다 (사진을 골랐으므로 한 번 묻는다)
+  await page.getByRole("button", { name: "그만두기" }).click();
+  await page.getByRole("button", { name: "버리고 나가기" }).click();
   await expect(page.getByText("이 사업에는 아직 기록이 없습니다.")).toBeVisible();
 });
 
@@ -110,7 +111,7 @@ test("U-14 개인 카드로 먼저 낸 지출: 환급이 필요하다고 적으�
   await expect(page.getByTestId("saved-line")).toContainText("개인 선결제 · 대체 증빙");
   await expect(page.getByText("· 환급 여부와 승인자 확인")).toBeVisible();
   await page.getByRole("button", { name: "지출 하나 더 추가" }).click();
-  await page.getByRole("button", { name: "취소" }).click();
+  await page.getByRole("button", { name: "그만두기" }).click();
   await addManual(page, { date: "2026-12-21", amount: "9000", item: "생수", pay: "조직카드" });
   await page.getByRole("button", { name: "검토 목록 보기" }).click();
   await page.getByRole("button", { name: "결산보고서 보기" }).click();

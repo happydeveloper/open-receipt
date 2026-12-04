@@ -8,9 +8,10 @@ import { decryptText, encryptText, packText, unpackText, inviteCode, isLocked, n
 import { memoryBag } from "@/lib/originals";
 import type { ViewBundle } from "@/lib/sponsor-view";
 import { IMAGE_REF, mergeExpenses, slimGuidance, stripImages, touchChanged } from "@/lib/sync-merge";
-import { canOpen, EMPTY_META, loadMeta, saveMeta, syncNow, SyncError, type SyncApi, type SyncLocal } from "@/lib/sync-client";
+import { canOpen, EMPTY_META, loadMeta, NoSpaceError, saveMeta, syncNow, SyncError, type SyncApi, type SyncLocal } from "@/lib/sync-client";
 import { clearViewImages, delImage, getDoc, getImage, getView, MemoryStore, purgeRecordImages, putDoc, putImage, putView, type SyncStore } from "@/lib/sync-store";
 import { demoSnackExpense, seedExpenses } from "@/lib/seed";
+import { DEMO_SETTINGS, makeBackup, nextSponsorLink, normalizeSettings, parseBackup, type Settings } from "@/lib/settings";
 import { approveExpense } from "@/lib/status";
 import type { Expense } from "@/lib/types";
 
@@ -469,5 +470,228 @@ describe("암호로 잠근 단체 공간", () => {
     const kv = new Map<string, string>();
     saveMeta({ setItem: (k, v) => void kv.set(k, v) }, { ...EMPTY_META, ws });
     expect(loadMeta({ getItem: (k) => kv.get(k) ?? null }).ws).toEqual(ws);
+  });
+});
+
+describe("후원자 링크 차수 (링크 새로 만들기)", () => {
+  const snack = () => at({ ...demoSnackExpense(), evidence: { kind: "receipt" as const, image: BIG } }, "2026-11-20T10:00:00.000Z");
+  const sponsorOn = { ...shared, sponsorView: true, sponsorNames: false };
+  const T = (d: number) => `2026-11-2${d}T00:00:00.000Z`;
+  /** 초대 링크로 막 참여한 기기: 함께 쓰는 설정이 비어 있어 서버의 것을 받는다 */
+  const JOINING = { shared: { org: "", projects: [], funder: "", approver: "" }, sharedAt: "" };
+  /** 부른 횟수를 세는 API */
+  function counting(store: SyncStore) {
+    const calls = { clearView: 0, putView: 0, getView: 0, viewImages: 0 };
+    const base = api(store);
+    const wrapped: SyncApi = {
+      ...base,
+      clearView: async (id, token) => { calls.clearView++; return base.clearView(id, token); },
+      putView: async (id, token, body) => { calls.putView++; return base.putView(id, token, body); },
+      getView: async (id) => { calls.getView++; return base.getView(id); },
+      putImage: async (id, eid, token, body, kind) => { if (kind === "view") calls.viewImages++; return base.putImage(id, eid, token, body, kind); },
+    };
+    return { api: wrapped, calls };
+  }
+  const opens = async (store: SyncStore, viewer: { id: string; key: string }) => {
+    const view = await api(store).getView(viewer.id);
+    const photo = await api(store).getImage(viewer.id, "demo-snack", "view");
+    return {
+      bundle: view.status === 200 ? await decryptText(viewer, view.body.data) : null,
+      photo: photo.status === 200 ? await decryptText(viewer, photo.body.data) : null,
+    };
+  };
+
+  it("차수 0의 열쇠는 지금 열쇠와 같고, 차수가 오르면 다른 열쇠가 나온다. 링크의 형식은 같다", async () => {
+    const ws = newWorkspace();
+    const v0 = await viewerWorkspace(ws);
+    expect(await viewerWorkspace(ws, 0)).toEqual(v0);
+    const v1 = await viewerWorkspace(ws, 1), v2 = await viewerWorkspace(ws, 2);
+    expect(new Set([v0.key, v1.key, v2.key, ws.key]).size).toBe(4);
+    expect(await viewerWorkspace(ws, 1)).toEqual(v1);
+    for (const v of [v0, v1, v2]) {
+      expect(v.id).toBe(ws.id);
+      expect(parseViewCode("#" + viewCode(v))).toEqual(v);
+      expect(parseInvite("#" + viewCode(v))).toBeNull();
+    }
+    // 쓸 수 없는 차수는 0으로 본다
+    expect(await viewerWorkspace(ws, -3)).toEqual(v0);
+    expect(await viewerWorkspace(ws, Number.NaN)).toEqual(v0);
+  });
+
+  it("기기 설정: 차수가 없는 예전 설정은 0으로 읽고, 링크 새로 만들기는 1씩 올린다", () => {
+    const { sponsorEpoch: _e, ...old } = DEMO_SETTINGS;
+    expect(normalizeSettings(old).sponsorEpoch).toBe(0);
+    expect(normalizeSettings({ ...old, sponsorEpoch: "많이" }).sponsorEpoch).toBe(0);
+    expect(normalizeSettings({ ...old, sponsorEpoch: -2 }).sponsorEpoch).toBe(0);
+    expect(normalizeSettings({ ...old, sponsorEpoch: 2.9 }).sponsorEpoch).toBe(2);
+    const once = nextSponsorLink(normalizeSettings(old));
+    expect(once.sponsorEpoch).toBe(1);
+    expect(nextSponsorLink(once)).toEqual({ ...once, sponsorEpoch: 2 });
+    // 백업 파일에 차수가 없어도 읽힌다
+    expect(parseBackup(makeBackup(old as Settings, []))!.settings.sponsorEpoch).toBe(0);
+  });
+
+  it("차수가 없는 설정(예전 공간)의 링크는 그대로 열리고, 설정에 차수가 생기지 않는다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const c = counting(store);
+    const a = await syncNow(ws, device([snack()], { shared: sponsorOn }), c.api, T(1));
+    expect("sponsorEpoch" in a.shared).toBe(false);
+    expect(a.uploaded.some((u) => u.startsWith("view-epoch-"))).toBe(false);
+    const got = await opens(store, await viewerWorkspace(ws));
+    expect((JSON.parse(got.bundle!) as ViewBundle).projects).toHaveLength(1);
+    expect(got.photo).toBe(BIG);
+    // 차수 0에서는 서버의 보고서를 다시 읽어 보지 않는다
+    await syncNow(ws, a, c.api, T(2));
+    expect(c.calls).toEqual({ clearView: 0, putView: 1, getView: 0, viewImages: 1 });
+  });
+
+  it("차수를 올리면 서버의 후원자용 사진을 지우고 새 열쇠로 다시 올린다. 예전 열쇠로는 자료도 사진도 풀리지 않는다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const a0 = await syncNow(ws, device([snack()], { shared: sponsorOn }), api(store), T(1));
+    const oldLink = await viewerWorkspace(ws);
+    expect((await opens(store, oldLink)).photo).toBe(BIG);
+
+    // "링크 새로 만들기": 함께 쓰는 설정의 차수를 올리고 동기화한다
+    const c = counting(store);
+    const a1 = await syncNow(ws, { ...a0, shared: { ...sponsorOn, sponsorEpoch: 1 }, sharedAt: T(2) }, c.api, T(2));
+    expect(a1.shared.sponsorEpoch).toBe(1);
+    expect(c.calls).toMatchObject({ clearView: 1, putView: 1, viewImages: 1 });
+    expect(await opens(store, oldLink)).toEqual({ bundle: null, photo: null });
+    const newLink = await viewerWorkspace(ws, 1);
+    const got = await opens(store, newLink);
+    expect((JSON.parse(got.bundle!) as ViewBundle).projects[0].receipts[0].hasImage).toBe(true);
+    expect(got.photo).toBe(BIG);
+    // 구성원 열쇠와 쓰기 권한은 그대로다
+    expect(await decryptText(ws, (await api(store).getDoc(ws.id)).body.data)).not.toBeNull();
+
+    // 다시 동기화해도 지우거나 올리지 않는다
+    const a2 = await syncNow(ws, a1, c.api, T(3));
+    expect(c.calls).toMatchObject({ clearView: 1, putView: 1, viewImages: 1 });
+    expect(a2.changed).toBe(false);
+
+    // 닫았다 다시 열어도 차수는 그대로여서 예전 링크는 되살아나지 않는다
+    const closed = await syncNow(ws, { ...a2, shared: { ...a2.shared, sponsorView: false }, sharedAt: T(4) }, api(store), T(4));
+    expect((JSON.parse((await opens(store, newLink)).bundle!) as ViewBundle).disabled).toBe(true);
+    await syncNow(ws, { ...closed, shared: { ...closed.shared, sponsorView: true }, sharedAt: T(5) }, api(store), T(5));
+    expect(await opens(store, oldLink)).toEqual({ bundle: null, photo: null });
+    expect((await opens(store, newLink)).photo).toBe(BIG);
+  });
+
+  it("차수는 두 기기 가운데 큰 쪽이 남는다. 차수를 모르는 채 다른 설정을 더 나중에 바꾼 기기가 되돌리지 못한다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const a0 = await syncNow(ws, device([snack()], { shared: sponsorOn }), api(store), T(1));
+    const b0 = await syncNow(ws, device([], JOINING), api(store), T(1));
+    const a1 = await syncNow(ws, { ...a0, shared: { ...sponsorOn, sponsorEpoch: 2 }, sharedAt: T(2) }, api(store), T(2));
+    expect(a1.shared.sponsorEpoch).toBe(2);
+    // 기기 2는 차수가 오른 것을 받지 못한 채 지원기관을 더 나중에 고쳤다
+    const b1 = await syncNow(ws, { ...b0, shared: { ...b0.shared, funder: "가상재단" }, sharedAt: T(3) }, api(store), T(3));
+    expect(b1.shared).toMatchObject({ funder: "가상재단", sponsorEpoch: 2 });
+    const a2 = await syncNow(ws, a1, api(store), T(4));
+    expect(a2.shared).toMatchObject({ funder: "가상재단", sponsorEpoch: 2 });
+    expect((await opens(store, await viewerWorkspace(ws, 2))).photo).toBe(BIG);
+    expect(await opens(store, await viewerWorkspace(ws))).toEqual({ bundle: null, photo: null });
+  });
+
+  it("다른 기기가 올린 차수를 받은 기기는 서버를 다시 지우지 않고, 자기가 올렸던 사진을 새 열쇠로 덮어쓴다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const a0 = await syncNow(ws, device([snack()], { shared: sponsorOn }), api(store), T(1));
+    const b0 = await syncNow(ws, device([], JOINING), api(store), T(1)); // 기기 2도 후원자용 사진을 올렸다는 표식을 갖는다
+    expect(b0.uploaded.some((u) => u.startsWith("v:demo-snack:"))).toBe(true);
+    await syncNow(ws, { ...a0, shared: { ...sponsorOn, sponsorEpoch: 1 }, sharedAt: T(2) }, api(store), T(2));
+    const c = counting(store);
+    const b1 = await syncNow(ws, b0, c.api, T(3));
+    expect(b1.shared.sponsorEpoch).toBe(1);
+    expect(c.calls.clearView).toBe(0);
+    expect(c.calls.viewImages).toBe(1);
+    expect(b1.uploaded).toContain("view-epoch-1");
+    expect(b1.uploaded.filter((u) => u.startsWith("v:"))).toEqual([`v:demo-snack:${BIG.length}.1`]);
+    expect((await opens(store, await viewerWorkspace(ws, 1))).photo).toBe(BIG);
+    expect(await opens(store, await viewerWorkspace(ws))).toEqual({ bundle: null, photo: null });
+  });
+
+  it("서버가 사진 지우기를 받지 않아도 보고서와 사진은 새 열쇠로 덮이고, 다음 동기화 때 다시 지운다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const a0 = await syncNow(ws, device([snack()], { shared: sponsorOn }), api(store), T(1));
+    const failing: SyncApi = { ...api(store), clearView: async () => ({ status: 500, body: {} }) };
+    const a1 = await syncNow(ws, { ...a0, shared: { ...sponsorOn, sponsorEpoch: 1 }, sharedAt: T(2) }, failing, T(2));
+    expect(await opens(store, await viewerWorkspace(ws))).toEqual({ bundle: null, photo: null });
+    expect((await opens(store, await viewerWorkspace(ws, 1))).photo).toBe(BIG);
+    expect(a1.uploaded).not.toContain("view-epoch-1");
+    const c = counting(store);
+    const a2 = await syncNow(ws, a1, c.api, T(3));
+    expect(a2.uploaded).toContain("view-epoch-1");
+    expect(c.calls).toMatchObject({ clearView: 1, viewImages: 1 });
+    expect((await opens(store, await viewerWorkspace(ws, 1))).photo).toBe(BIG);
+    await syncNow(ws, a2, c.api, T(4));
+    expect(c.calls).toMatchObject({ clearView: 1, viewImages: 1 });
+  });
+
+  it("차수를 모르는 예전 버전의 기기가 처음 열쇠로 보고서를 다시 올려도, 새 기기가 다음 동기화에서 새 열쇠로 다시 덮는다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const a0 = await syncNow(ws, device([snack()], { shared: sponsorOn }), api(store), T(1));
+    const a1 = await syncNow(ws, { ...a0, shared: { ...sponsorOn, sponsorEpoch: 1 }, sharedAt: T(2) }, api(store), T(2));
+    // 예전 기기가 하는 일: 차수 0의 열쇠로 보고서를 올린다
+    const oldLink = await viewerWorkspace(ws);
+    await api(store).putView(ws.id, await writeToken(ws), { data: await encryptText(oldLink, JSON.stringify({ v: 1, org: "예전 기기", publishedAt: T(3), showNames: false, projects: [] })) });
+    expect((await opens(store, oldLink)).bundle).toContain("예전 기기");
+    const c = counting(store);
+    await syncNow(ws, a1, c.api, T(4));
+    expect(c.calls).toMatchObject({ getView: 1, putView: 1, clearView: 0 });
+    expect((await opens(store, oldLink)).bundle).toBeNull();
+    expect((await opens(store, await viewerWorkspace(ws, 1))).bundle).toContain("다온 나눔모임");
+  });
+});
+
+describe("초대 링크 미리 확인 (암호 없는 공간)", () => {
+  const snack = () => at({ ...demoSnackExpense(), evidence: { kind: "receipt" as const, image: BIG } }, "2026-11-20T10:00:00.000Z");
+  const blank = { org: "", projects: [], funder: "", approver: "" };
+
+  it("암호 없는 초대 링크도 참여하기 전에 열리는지 알 수 있다: 열림, 열쇠가 다름, 없는 공간, 연결하지 못함", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    await syncNow(ws, device([snack()]), api(store), "2026-11-20T10:01:00.000Z");
+    const invite = parseInvite("#" + inviteCode(ws))!;
+    expect(isLocked(invite)).toBe(false);
+    expect(await canOpen(invite, api(store))).toBe("open");
+    // 주소는 같고 열쇠가 다른 링크 (잘못 옮겨 적은 링크)
+    expect(await canOpen({ id: ws.id, key: newWorkspace().key }, api(store))).toBe("wrong");
+    // 서버에 문서가 없는 주소
+    expect(await canOpen(newWorkspace(), api(store))).toBe("none");
+    // 저장소에 닿지 못하거나 네트워크가 끊김
+    expect(await canOpen(invite, api(null))).toBe("error");
+    const offline: SyncApi = { ...api(store), getDoc: async () => { throw new SyncError("네트워크에 연결하지 못했습니다."); } };
+    expect(await canOpen(invite, offline)).toBe("error");
+    // 확인만으로는 서버에 아무것도 쓰지 않는다
+    const before = store.data.size;
+    await canOpen(newWorkspace(), api(store));
+    expect(store.data.size).toBe(before);
+  });
+
+  it("E18 · 참여하는 기기의 첫 동기화는 없는 공간을 새로 만들지 않는다", async () => {
+    const store = new MemoryStore();
+    const ghost = newWorkspace(); // 만든 사람이 한 번도 동기화하지 못한 공간의 초대 링크
+    const join = syncNow(ghost, device([snack()], { shared: blank, sharedAt: "" }), api(store), "2026-11-20T11:00:00.000Z", undefined, { mustExist: true });
+    await expect(join).rejects.toThrow(NoSpaceError);
+    await expect(join).rejects.toThrow(SyncError);
+    expect((await api(store).getDoc(ghost.id)).status).toBe(404);
+    expect(store.data.size).toBe(0);
+  });
+
+  it("있는 공간에는 그대로 참여하고, 만드는 쪽(기본값)은 지금처럼 첫 동기화가 공간을 만든다", async () => {
+    const store = new MemoryStore();
+    const ws = newWorkspace();
+    const made = await syncNow(ws, device([snack()]), api(store), "2026-11-20T10:01:00.000Z");
+    expect(made.version).toBe(1);
+    const joined = await syncNow(ws, device([], { shared: blank, sharedAt: "" }), api(store), "2026-11-20T11:00:00.000Z", undefined, { mustExist: true });
+    expect(joined.expenses.map((e) => e.id)).toEqual(["demo-snack"]);
+    expect(joined.shared.org).toBe("다온 나눔모임");
+    // 그 뒤의 동기화(서버가 그대로라는 답)에도 쓸 수 있다
+    expect((await syncNow(ws, joined, api(store), "2026-11-20T11:01:00.000Z", undefined, { mustExist: true })).changed).toBe(false);
   });
 });

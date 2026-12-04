@@ -67,7 +67,7 @@ Vercel에 올리는 경우: 저장소를 Vercel 프로젝트로 가져오고, �
 | 확인할 자료 | Model API + Search API | 검색 결과를 읽고 이 지출에서 챙길 자료를 출처 링크와 함께 정리합니다. 검색 결과에 실제로 있는 주소가 달린 항목만 남깁니다 | `lib/agent.ts`의 `validChecklist` |
 | 기록 요약 | Model API | 지출 한 건을 결산보고서에 들어갈 두 문장 이내로 요약합니다 | `lib/agent.ts`의 `finish` |
 | 같은 거래 묶기 | Model API (도구 호출) | 카드영수증, 거래명세서, 주문 화면 캡처처럼 한 번 쓴 돈의 서류가 따로 올라오면, 날짜·금액·가맹점·서류 종류를 견줘 같은 거래를 추론하고 한 건으로 합치자고 제안합니다. 가맹점 표기나 날짜가 조금 달라도 찾습니다. 합치는 것은 사람이 누를 때만 됩니다 | `lib/agent.ts`의 `runGroupAgent`, `lib/group.ts` |
-| 여러 장 올리기 | Model API, Search API | 영수증 30장까지를 두 장씩 지출 에이전트에 맡겨 초안으로 정리합니다 | `app/app/page.tsx`의 `runBulk` |
+| 여러 장 올리기 | Model API, Search API | 영수증 30장까지를 두 장씩 지출 에이전트에 맡겨 초안으로 정리합니다 | `app/app/screens/bulk.tsx`의 `runBulk` |
 | 마감 점검 에이전트 | Model API (도구 호출), Search API | 사업의 기록을 모두 살펴 보완이 필요한 건마다 담당자에게 보낼 요청 문안을 쓰고 브리핑을 만듭니다 | `lib/agent.ts`의 `runCloseAgent` |
 
 호출 방식:
@@ -112,7 +112,7 @@ Vercel에 올리는 경우: 저장소를 Vercel 프로젝트로 가져오고, �
 ```
 app/            화면과 API 경로 (Next.js App Router)
   page.tsx        소개 페이지 (/). 영어는 en/ (/en, /en/guide)
-  app/page.tsx    앱 본체 (/app)
+  app/page.tsx    앱 본체 (/app)의 틀. 화면은 app/screens/, 기록·동기화·에이전트 같은 상태는 app/state/
   r/, v/          공유받은 결산보고서, 후원자용 보기
   guide/          사용 안내 (역할별 따라 하기)
   developers/     개발자 안내

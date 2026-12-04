@@ -96,6 +96,21 @@ export interface Expense {
   fieldAt?: Record<string, string>;
   /** 승인, 승인 뒤 수정 같은 변경 이력 */
   log?: LogEntry[];
+  /**
+   * 같은 거래의 서류를 합쳐 만든 기록이면: 합칠 때 사라진 기록들 (lib/group.ts의 mergeGroup).
+   * "합치기 되돌리기"에 쓴다. 한 번 되돌리거나 승인되면 지운다. 없는 기록은 되돌릴 수 없다.
+   * 서명 원장의 기록 해시(lib/ledger.ts의 recordBody)에는 들어가지 않는다.
+   */
+  mergedFrom?: MergedFrom;
+}
+/** 합칠 때 사라진 기록들의 사본. 사진은 싣지 않고, 어느 자료가 어느 사진이었는지만 적는다. */
+export interface MergedFrom {
+  /** 합친 시각 */
+  at: string;
+  /** 사라진 기록들. 사진 자리는 비어 있다 (사진은 남은 기록의 자료로 붙어 있다) */
+  records: Expense[];
+  /** 남은 기록에 붙인 자료 id → 원래 사진 이름 (lib/photos.ts의 사진 이름) */
+  photos: { id: string; from: string }[];
 }
 
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {

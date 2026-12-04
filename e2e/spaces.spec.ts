@@ -161,8 +161,8 @@ test("공간 여러 개와 사업별·거래처별 공유 링크", async ({ page
   await expect(member.locator("#s-org")).toHaveValue("새벽 공부방", { timeout: 60_000 });
   await expect(member.getByTestId("space-row")).toHaveCount(2);
   // 이미 참여한 단체 공간의 링크를 다시 열면 그 공간이 열린다
+  // (보던 설정 화면의 주소에 ?view=settings가 실려 있어 # 뒤만 바뀌는 것이 아니다. 화면이 새로 열리므로 따로 새로 고치지 않는다.)
   await member.goto(inviteA);
-  await member.reload();
   await expect(member.getByText("교통비").first()).toBeVisible({ timeout: 60_000 });
   await member.getByRole("button", { name: "설정" }).click();
   await expect(member.getByTestId("space-row")).toHaveCount(2);

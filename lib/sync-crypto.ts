@@ -121,9 +121,14 @@ export async function writeToken(ws: Workspace): Promise<string> {
  * 후원자용 보기 열쇠. 구성원 열쇠에서 한 방향으로 만든다.
  * 구성원은 이 열쇠를 만들 수 있지만, 이 열쇠로는 구성원 열쇠를 되찾을 수 없다.
  * 그래서 후원자는 후원자용 자료만 열 수 있고, 원본과 기록 수정에는 접근하지 못한다.
+ *
+ * epoch는 후원자 링크의 차수다. 0은 처음부터 쓰던 열쇠라서 이미 보낸 링크가 그대로 열린다.
+ * "링크 새로 만들기"로 차수가 오르면 다른 열쇠가 나와, 예전 링크로는 새로 올린 자료를 풀 수 없다.
+ * 링크의 형식(viewCode)은 차수와 상관없이 같다.
  */
-export async function viewerWorkspace(ws: Workspace): Promise<Workspace> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`open-receipt-viewer:${ws.key}`));
+export async function viewerWorkspace(ws: Workspace, epoch = 0): Promise<Workspace> {
+  const n = Number.isFinite(epoch) && epoch > 0 ? Math.floor(epoch) : 0;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(n > 0 ? `open-receipt-viewer:${n}:${ws.key}` : `open-receipt-viewer:${ws.key}`));
   return { id: ws.id, key: b64(new Uint8Array(digest)) };
 }
 export const viewCode = (viewer: Workspace) => `${viewer.id}.${viewer.key}`;

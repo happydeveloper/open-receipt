@@ -24,8 +24,10 @@ test("지출 추가 링크: 쓰던 앱에서 열면 받은 내용이 채워지�
   // 주소에서 내용이 지워져, 새로 고쳐도 다시 채워지지 않는다
   expect(new URL(page.url()).hash).toBe("");
 
-  // 취소하면 아무것도 남지 않는다
-  await page.getByRole("button", { name: "취소" }).click();
+  // 그만두고 버리면 아무것도 남지 않는다 (받은 내용이 있으므로 어떻게 할지 묻는다)
+  await page.getByRole("button", { name: "그만두기" }).click();
+  await page.getByRole("button", { name: "버리고 나가기" }).click();
+  await expect(page.getByTestId("unsaved")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText("현수막 제작");
 
   // 다시 열어, 받은 내용을 확인하고 고친 뒤 직접 확정한다
