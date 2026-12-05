@@ -25,7 +25,7 @@ export const landingEn: LandingCopy = {
   },
   demo: {
     eyebrow: "Demo video",
-    title: "Open Receipt in three minutes",
+    title: "Open Receipt in two minutes",
     sub: "From uploading receipts to approval, the settlement report and sharing with sponsors, shown on the real screens. The agent's answers are real Liner API results; the group and the receipts are made up. The narration and subtitles are in Korean.",
     fallback: "This browser cannot play the video.",
     download: "Download the video file",

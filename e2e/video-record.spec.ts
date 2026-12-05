@@ -31,15 +31,16 @@ async function device(browser: Browser, name: string): Promise<Dev> {
 async function scene(dev: Dev, id: string, fn: () => Promise<void>) {
   const from = Date.now() - dev.t0;
   await fn();
-  const need = (durations[id] ?? 3) * 1000 + 500;
+  // 대본에 없는 장면은 붙잡아 두지 않는다 (영상에 나오지 않는다).
+  const need = id in durations ? durations[id] * 1000 + 500 : 0;
   const spent = Date.now() - dev.t0 - from;
-  await dev.page.waitForTimeout(Math.max(700, need - spent));
+  await dev.page.waitForTimeout(Math.max(500, need - spent));
   marks.push({ id, dev: dev.name, from, to: Date.now() - dev.t0 });
 }
 /** 누를 곳에 빨간 테두리를 잠깐 보여 준 뒤 누른다. */
-async function ring(page: Page, target: Locator, ms = 800) {
+async function ring(page: Page, target: Locator, ms = 550) {
   await target.evaluate((el: HTMLElement) => el.scrollIntoView({ block: "center", behavior: "smooth" }));
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(350);
   await target.evaluate((el: HTMLElement) => {
     const b = el.getBoundingClientRect(), pad = 5, edge = 3;
     const left = Math.max(edge, b.left - pad), top = Math.max(edge, b.top - pad);
@@ -55,7 +56,7 @@ async function ring(page: Page, target: Locator, ms = 800) {
 async function tap(page: Page, target: Locator) {
   await ring(page, target);
   await target.click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(350);
 }
 const type = (target: Locator, text: string) => target.pressSequentially(text, { delay: 45 });
 const glide = (page: Page, y: number | "bottom") =>
@@ -202,7 +203,7 @@ test("시연 영상 녹화", async ({ browser, baseURL }) => {
     await type(ap.locator("#j-name"), "박대표");
     await tap(ap, ap.getByRole("radio", { name: "승인하는 사람" }));
     await tap(ap, ap.getByRole("button", { name: "참여하기" }));
-    await ap.getByText("승인 대기").first().waitFor({ timeout: 60_000 });
+    await ap.getByText("승인 대기", { exact: true }).first().waitFor({ timeout: 60_000 });
   });
   await syncDevice(ap);
   await scene(app, "a2", async () => {

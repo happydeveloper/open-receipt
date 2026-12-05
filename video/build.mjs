@@ -16,7 +16,7 @@ import path from "node:path";
 const dir = path.dirname(new URL(import.meta.url).pathname);
 const read = (f) => JSON.parse(readFileSync(path.join(dir, f), "utf8"));
 const script = read("script.json"), speech = read("raw/durations.json"), timeline = read("raw/timeline.json");
-const FPS = 30, LEAD = 0.15; // 녹화는 시각을 재기 조금 전에 시작된다
+const FPS = 30, LEAD = 0.15, PAD = script.pad ?? 2.5; // 녹화는 시각을 재기 조금 전에 시작된다
 
 const items = [];
 for (const s of script.segments) {
@@ -26,8 +26,8 @@ for (const s of script.segments) {
   const m = timeline.marks.find((x) => x.id === s.id);
   if (!m) { console.log(`건너뜀: ${s.id} (녹화에 없는 장면)`); continue; }
   const natural = (m.to - m.from) / 1000;
-  // 말이 끝날 때까지는 보여 주고, 그보다 2.5초 넘게 길면 줄인다.
-  const show = Math.max(say + 0.5, Math.min(natural, say + 2.5));
+  // 말이 끝날 때까지는 보여 주고, 그보다 PAD초 넘게 길면 줄인다. PAD는 대본의 pad(없으면 2.5초).
+  const show = Math.max(say + 0.5, Math.min(natural, say + PAD));
   items.push({ ...base, frames: Math.round(show * FPS), clip: `clips/${m.dev}.mp4`, startSec: m.from / 1000 + LEAD, rate: natural / show });
   // 말이 화면보다 조금 길면 화면을 살짝 느리게 돌려 맞춘다. 많이 길면 다시 녹화해야 한다.
   if (natural / show < 0.8) throw new Error(`${s.id}: 내레이션이 화면보다 너무 깁니다. 녹화를 다시 하세요.`);
@@ -36,7 +36,9 @@ const total = items.reduce((n, it) => n + it.frames, 0) / FPS;
 writeFileSync(path.join(dir, "raw/edl.json"), JSON.stringify({ title: script.title, items }, null, 2));
 console.log(`장면 ${items.length}개, 길이 ${Math.floor(total / 60)}분 ${Math.round(total % 60)}초`);
 for (const it of items.filter((i) => (i.rate ?? 1) > 1.15)) console.log(`  빠르게 감기: ${it.id} ×${it.rate.toFixed(1)}`);
-if (total > 295) throw new Error("5분을 넘습니다. 대본을 줄이세요.");
+// 대본의 limit(초)를 넘으면 멈춘다. 없으면 5분.
+const LIMIT = script.limit ?? 295;
+if (total > LIMIT) throw new Error(`${LIMIT}초를 넘습니다 (${total.toFixed(1)}초). 대본을 줄이세요.`);
 
 // 브라우저는 새로 내려받지 않고 Playwright가 설치해 둔 것을 쓴다.
 const cache = path.join(os.homedir(), "Library/Caches/ms-playwright");
