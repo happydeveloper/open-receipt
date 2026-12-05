@@ -1,0 +1,351 @@
+{
+  "label": "holdout-oneshot",
+  "set": "holdout",
+  "variant": "oneshot",
+  "model": "liner-gpt-router",
+  "total": {
+    "score": 81.2,
+    "read": "26/27",
+    "final": "34/44",
+    "guessed": 0,
+    "overAsked": 0,
+    "checklist": 0,
+    "humanTouches": "10/44",
+    "modelCalls": 1,
+    "seconds": 3.1
+  },
+  "cases": [
+    {
+      "id": "h01-bakery-two-projects",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-12-04",
+        "amount": 17700,
+        "merchant": "가상베이커리",
+        "item": "모닝빵 및 우유",
+        "paymentMethod": "cash",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-12-04",
+        "amount": 17700,
+        "merchant": "가상베이커리",
+        "item": "모닝빵 및 우유",
+        "paymentMethod": "cash",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "간이영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 3.4,
+      "score": {
+        "total": 80,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 5,
+          "of": 7,
+          "wrong": [
+            "project",
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h02-fuel-org-card",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-12-02",
+        "amount": 48700,
+        "merchant": "가상주유소",
+        "item": "휘발유 주유",
+        "paymentMethod": "org_card",
+        "purpose": "김장 배추 운반을 위한 주유",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "여비·교통비",
+        "reimbursement": "not_needed"
+      },
+      "record": {
+        "date": "2026-12-02",
+        "amount": 48700,
+        "merchant": "가상주유소",
+        "item": "휘발유 주유",
+        "paymentMethod": "org_card",
+        "purpose": "김장 배추 운반을 위한 주유",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "여비·교통비",
+        "reimbursement": "not_needed"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 3.7,
+      "score": {
+        "total": 90,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 0,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h03-memo-yesterday",
+      "variant": "oneshot",
+      "firstRecord": {
+        "amount": 15400,
+        "merchant": "문구점",
+        "item": "볼펜 및 A4용지",
+        "paymentMethod": "personal",
+        "budgetCategory": "물품·재료비"
+      },
+      "record": {
+        "amount": 15400,
+        "merchant": "문구점",
+        "item": "볼펜 및 A4용지",
+        "paymentMethod": "personal",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 3.4,
+      "score": {
+        "total": 62,
+        "read": {
+          "ok": 2,
+          "of": 3,
+          "wrong": [
+            "date"
+          ]
+        },
+        "final": {
+          "ok": 4,
+          "of": 9,
+          "wrong": [
+            "date",
+            "project",
+            "purpose",
+            "payer",
+            "reimbursement"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 5,
+        "manualFields": 9
+      }
+    },
+    {
+      "id": "h04-change",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 9800,
+        "merchant": "가상편의점 예시점",
+        "item": "생수 및 물티슈",
+        "paymentMethod": "cash",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 9800,
+        "merchant": "가상편의점 예시점",
+        "item": "생수 및 물티슈",
+        "paymentMethod": "cash",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "간이영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.9,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 7,
+          "wrong": [
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h05-lodging-transfer",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-10",
+        "amount": 180000,
+        "merchant": "가상게스트하우스",
+        "item": "워크숍 강사 숙박",
+        "paymentMethod": "transfer",
+        "purpose": "워크숍 강사 숙소",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "숙박비"
+      },
+      "record": {
+        "date": "2026-11-10",
+        "amount": 180000,
+        "merchant": "가상게스트하우스",
+        "item": "워크숍 강사 숙박",
+        "paymentMethod": "transfer",
+        "purpose": "워크숍 강사 숙소",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "숙박비"
+      },
+      "docType": "기타",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.9,
+      "score": {
+        "total": 90,
+        "read": {
+          "ok": 4,
+          "of": 4,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 0,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h06-blank-history",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-25",
+        "amount": 27000,
+        "merchant": "가상다과",
+        "item": "쿠키 세트",
+        "paymentMethod": "org_card",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-25",
+        "amount": 27000,
+        "merchant": "가상다과",
+        "item": "쿠키 세트",
+        "paymentMethod": "org_card",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.4,
+      "score": {
+        "total": 80,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 5,
+          "of": 7,
+          "wrong": [
+            "project",
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    }
+  ]
+}

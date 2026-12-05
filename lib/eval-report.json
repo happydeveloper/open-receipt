@@ -1,0 +1,68 @@
+{
+  "history": [
+    {
+      "date": "2026-12-04",
+      "note": "처음 잰 점수 (고치기 전)",
+      "model": "liner-gpt-router",
+      "cases": 18,
+      "total": 90.3,
+      "intent": 91.4,
+      "tools": 93.1,
+      "rubric": {
+        "read": [
+          80,
+          82
+        ],
+        "final": [
+          134,
+          134
+        ],
+        "guessed": 0,
+        "overAsked": 12,
+        "finished": 18,
+        "noSpin": 17,
+        "grounded": 17,
+        "askedOnce": 15,
+        "humanTouches": [
+          32,
+          134
+        ],
+        "modelCalls": 8.8,
+        "seconds": 23
+      },
+      "noteEn": "First measurement (before changes)"
+    },
+    {
+      "date": "2026-12-04",
+      "note": "헛질문과 헛도는 호출을 줄이고, 오늘 날짜를 알려 준 뒤",
+      "model": "liner-gpt-router",
+      "cases": 18,
+      "total": 96.7,
+      "intent": 97.3,
+      "tools": 100,
+      "rubric": {
+        "read": [
+          82,
+          82
+        ],
+        "final": [
+          134,
+          134
+        ],
+        "guessed": 0,
+        "overAsked": 4,
+        "finished": 18,
+        "noSpin": 18,
+        "grounded": 18,
+        "askedOnce": 18,
+        "humanTouches": [
+          28,
+          134
+        ],
+        "modelCalls": 8.1,
+        "seconds": 20.8
+      },
+      "noteEn": "After cutting needless questions and wasted calls, and telling the agent today's date"
+    }
+  ]
+}

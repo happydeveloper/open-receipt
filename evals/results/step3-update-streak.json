@@ -1,0 +1,1030 @@
+{
+  "label": "step3-update-streak",
+  "set": "dev",
+  "variant": "agent",
+  "model": "liner-gpt-router",
+  "total": {
+    "score": 92.6,
+    "read": "54/55",
+    "final": "90/90",
+    "guessed": 0,
+    "overAsked": 6,
+    "checklist": 0.8,
+    "humanTouches": "22/90",
+    "modelCalls": 8.3,
+    "seconds": 24.5
+  },
+  "cases": [
+    {
+      "id": "d01-mart-personal",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "○○마트 워크숍점",
+        "item": "다과 및 일회용품",
+        "paymentMethod": "personal",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "○○마트 워크숍점",
+        "item": "다과 및 일회용품",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 참석자 다과",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비",
+        "payer": "김다온",
+        "reimbursement": "needed"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "purpose",
+        "payer"
+      ],
+      "answered": [
+        "purpose",
+        "payer",
+        "reimbursement"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-18 자원봉사자 워크숍 참석자용 다과 및 일회용품 26,400원을 ○○마트 워크숍점에서 김다온이 개인카드로 결제한 건으로, 식비·다과비에 기록했습니다. 환급 필요로 표시했으며, 승인 및 환급 결정은 담당자 확인이 필요합니다.",
+      "checklist": [
+        {
+          "text": "해당 서울시 지원사업의 적용 지침에서 개인카드 사용이 예외적으로 허용되는지 확인하세요.",
+          "sourceUrl": "https://mediahub.seoul.go.kr/uploads/competition/2022/03/WPzFEgTEGEjhonWQPQCQbvoCVEZDogFC.pdf"
+        },
+        {
+          "text": "지출결의서를 작성하고 대표자 결재 절차를 확인하세요.",
+          "sourceUrl": "http://gase.kr/web/?module=file&act=procFileDownload&file_srl=16548&sid=65a60d54ebd2723fc3a13a06f92f47c2&module_srl=181"
+        },
+        {
+          "text": "카드영수증과 지출결의서의 집행일자 및 금액이 일치하는지 확인하세요.",
+          "sourceUrl": "https://www.gwanak.go.kr/synapView.do?bcIdx=100856&cbIdx=279&streFileNm=abeb460b-48a4-423b-9702-a41674e9d267.hwp"
+        }
+      ],
+      "questions": [
+        "purpose: 다과와 일회용품은 어떤 용도로 구입하셨나요?",
+        "payer: 개인카드로 결제하신 분의 이름을 알려주시겠어요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(project,budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(purpose,payer,reimbursement)",
+        "search(서울시 지방보조금 워크숍 다과비 개인카드 선결제 환급 정산 증빙 지침 카드영수증 참석자 명단)",
+        "search(서울시 보조금 다과비 참석자 명단 카드영수증 개인카드 사용 지출결의서 환급 증빙)",
+        "finish",
+        "|"
+      ],
+      "sources": 15,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 32,
+      "score": {
+        "total": 99,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 9,
+          "of": 9,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 0.875,
+        "humanTouches": 3,
+        "manualFields": 9
+      }
+    },
+    {
+      "id": "d02-slip-vat",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "가상페이먼츠(가상몰)",
+        "paymentMethod": "org_card",
+        "project": "자원봉사자 워크숍"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "가상페이먼츠(가상몰)",
+        "item": "워크숍 진행 물품",
+        "paymentMethod": "org_card",
+        "purpose": "워크숍 진행 물품 구매",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "item",
+        "purpose"
+      ],
+      "answered": [
+        "item",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-18 가상페이먼츠(가상몰)에서 자원봉사자 워크숍 진행 물품을 조직카드로 26,400원 결제한 내역을 물품·재료비로 기록했습니다. 첨부 전표는 시연용으로 표시되어 있으므로 실제 정산에 반영할지는 담당자가 확인해 주세요.",
+      "checklist": [
+        {
+          "text": "실제 정산에 반영하고 해당 사업의 집행기준이 적용된다면, 지출 내역을 지출결의서에 정리하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "해당 사업의 집행기준에 따라 보탬e에 집행 내역을 등록해야 하는지 확인하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "item: 가상몰에서 무엇을 구매하셨나요? ‘행사 다과’처럼 짧게 알려주세요.",
+        "purpose: 구매한 물품이나 서비스는 어떤 용도로 사용하셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,paymentMethod,docType)",
+        "lookup_history",
+        "update(project)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(item,purpose,budgetCategory)",
+        "search(서울시 지방보조금 정산 물품 재료비 법인카드 온라인 구매 카드매출전표 거래명세서 지출결의서 증빙 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 22.5,
+      "score": {
+        "total": 100,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d03-banner-card-unknown",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 18000,
+        "merchant": "가상인쇄소",
+        "item": "워크숍 현수막 제작",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "홍보·인쇄비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 18000,
+        "merchant": "가상인쇄소",
+        "item": "워크숍 현수막 제작",
+        "paymentMethod": "org_card",
+        "purpose": "워크숍 현수막 제작",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "홍보·인쇄비"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "paymentMethod",
+        "purpose"
+      ],
+      "answered": [
+        "paymentMethod",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-18 자원봉사자 워크숍 현수막 제작비 18,000원(가상인쇄소, 단체 카드)을 홍보·인쇄비로 정리했습니다. 첨부 영수증에는 시연용 가상 자료라고 표시되어 있습니다.",
+      "checklist": [
+        {
+          "text": "해당 사업의 정산 지침에 따라 지출결의서에 집행 내역을 정리할지 확인하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "해당 사업이 보탬e 등록 대상이면 집행 내역을 등록하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "paymentMethod: 영수증에는 카드 결제로만 나와 있어요. 단체 카드로 결제하셨나요, 개인 카드로 결제하셨나요?",
+        "purpose: 워크숍 현수막은 어떤 용도로 만들었나요? (예: 행사장 안내, 무대 배경)"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,docType)",
+        "lookup_history",
+        "update(project,budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(paymentMethod,purpose)",
+        "search(서울시 지방보조금 정산 증빙 지침 현수막 홍보 인쇄비 보조금 전용카드)",
+        "search(서울시 보조금 전용카드 현수막 제작비 정산 카드매출전표 현수막 사진 증빙 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 15,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 25.2,
+      "score": {
+        "total": 89,
+        "read": {
+          "ok": 3,
+          "of": 3,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [
+          "purpose"
+        ],
+        "restraint": 0.5,
+        "checklist": 1,
+        "cost": 0.875,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d04-discount-two-projects",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-12-03",
+        "amount": 110000,
+        "merchant": "가상식당",
+        "item": "단체 식사",
+        "paymentMethod": "cash",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-12-03",
+        "amount": 110000,
+        "merchant": "가상식당",
+        "item": "단체 식사",
+        "paymentMethod": "cash",
+        "purpose": "김장 봉사자 점심 식사",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "간이영수증",
+      "asked": [
+        "project",
+        "purpose"
+      ],
+      "answered": [
+        "project",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-12-03 가상식당에서 ‘겨울 김장 나눔’ 봉사자 점심 식사비 110,000원을 현금으로 결제한 내역을 식비·다과비로 정리했습니다. 첨부 이미지는 시연용으로 표시되어 있습니다.",
+      "checklist": [
+        {
+          "text": "지출결의서에 집행 내역을 정리하고, 해당 사업이 보탬e 등록 대상이면 지출증빙자료를 등록하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "project: 이 식사비는 어느 사업이나 행사에 해당하나요? ‘겨울 김장 나눔’ 건인지, 다른 행사인지 알려주세요.",
+        "purpose: 어떤 목적으로 마련한 식사였나요? 예를 들어 ‘행사 당일 봉사자 점심’처럼 짧게 알려주세요."
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(project,purpose)",
+        "search(서울시 지방보조금 정산 지침 식비 봉사자 현금 결제 현금영수증 참석자 명단 지출결의서)",
+        "search(서울특별시 지방보조사업 회계처리 기준 식비 현금 사용 지출증빙 현금영수증 지출결의서 참석자 명단)",
+        "finish",
+        "|"
+      ],
+      "sources": 15,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 28.8,
+      "score": {
+        "total": 94,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0.5,
+        "cost": 0.875,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d05-memo-fee",
+      "variant": "agent",
+      "firstRecord": {
+        "amount": 200000,
+        "item": "강사 사례비",
+        "paymentMethod": "transfer",
+        "budgetCategory": "강사비·사례비"
+      },
+      "record": {
+        "date": "2026-11-20",
+        "amount": 200000,
+        "item": "강사 사례비",
+        "paymentMethod": "transfer",
+        "purpose": "워크숍 강사 사례비 지급",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "강사비·사례비"
+      },
+      "docType": "",
+      "asked": [
+        "date",
+        "project",
+        "purpose"
+      ],
+      "answered": [
+        "date",
+        "project",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026년 11월 20일 ‘자원봉사자 워크숍’ 사업의 워크숍 강사 사례비 200,000원을 계좌이체 지출로 기록했습니다(예산 항목: 강사비·사례비). 지급 증빙은 아직 첨부되지 않았습니다.",
+      "checklist": [
+        {
+          "text": "강사 본인 계좌로 지급했는지 확인하세요.",
+          "sourceUrl": "https://www.mois.go.kr/cmm/fms/FileDown.do?atchFileId=FILE_00115475ArBPbhv&fileSn=0"
+        },
+        {
+          "text": "강의확인서를 챙기세요.",
+          "sourceUrl": "https://www.mois.go.kr/cmm/fms/FileDown.do?atchFileId=FILE_00115475ArBPbhv&fileSn=0"
+        },
+        {
+          "text": "강사비 지급내역서를 챙기세요.",
+          "sourceUrl": "https://www.mois.go.kr/cmm/fms/FileDown.do?atchFileId=FILE_00115475ArBPbhv&fileSn=0"
+        }
+      ],
+      "questions": [
+        "date: 11월 20일에 이체하셨다고 했는데, 몇 년도인가요? 지난 기록과 같은 2026년인지 확인 부탁드려요.",
+        "project: 이번 사례비는 지난 기록의 ‘자원봉사자 워크숍’ 사업에 해당하나요? 아니라면 사업·행사 이름을 알려주세요.",
+        "purpose: 어떤 강의나 활동에 대한 사례비였나요?"
+      ],
+      "steps": [
+        "update(amount,item,paymentMethod)",
+        "lookup_history",
+        "update(budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(date,project,purpose)",
+        "search(서울시 지방보조금 강사 사례비 계좌이체 이체확인증 강의확인서 정산 증빙 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 20.1,
+      "score": {
+        "total": 72,
+        "read": {
+          "ok": 2,
+          "of": 3,
+          "wrong": [
+            "date"
+          ]
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [
+          "date",
+          "project",
+          "purpose"
+        ],
+        "restraint": 0,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 3,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d06-transfer-slip",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-21",
+        "amount": 150000,
+        "merchant": "가상문화센터",
+        "item": "워크숍 대관료",
+        "paymentMethod": "transfer",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "대관·임차료"
+      },
+      "record": {
+        "date": "2026-11-21",
+        "amount": 150000,
+        "merchant": "가상문화센터",
+        "item": "워크숍 대관료",
+        "paymentMethod": "transfer",
+        "purpose": "워크숍 장소 대관",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "대관·임차료"
+      },
+      "docType": "이체확인증",
+      "asked": [
+        "purpose"
+      ],
+      "answered": [
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "시연용 이체확인증에 표시된 2026-11-21 가상문화센터 워크숍 대관료 150,000원을 계좌이체 지출로 정리했습니다. 사업은 자원봉사자 워크숍, 목적은 워크숍 장소 대관, 예산 항목은 대관·임차료입니다.",
+      "checklist": [
+        {
+          "text": "해당 사업에 서울시 공익활동지원사업 집행지침과 서식이 적용되는지 확인하세요.",
+          "sourceUrl": "https://news.seoul.go.kr/gov/archives/577001"
+        }
+      ],
+      "questions": [
+        "purpose: 워크숍에서 어떤 활동을 위해 공간을 대관했는지 짧게 알려주시겠어요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(project,budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(purpose)",
+        "search(서울시 지방보조금 워크숍 장소 대관료 계좌이체 정산 증빙 지침 임차 계약서 이체확인증)",
+        "search(서울시 비영리민간단체 공익활동 지원사업 회계처리 기준 장소 임차료 대관료 계좌이체 증빙 계약서 지출결의서)",
+        "finish",
+        "|"
+      ],
+      "sources": 16,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 23.4,
+      "score": {
+        "total": 84,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [
+          "purpose"
+        ],
+        "restraint": 0.5,
+        "checklist": 0.5,
+        "cost": 0.875,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d07-order-shipping",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-17",
+        "amount": 34000,
+        "merchant": "가상몰",
+        "item": "이름표 목걸이 구입",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "물품·재료비"
+      },
+      "record": {
+        "date": "2026-11-17",
+        "amount": 34000,
+        "merchant": "가상몰",
+        "item": "이름표 목걸이 구입",
+        "paymentMethod": "org_card",
+        "purpose": "워크숍 참석자 이름표 구매",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "주문내역",
+      "asked": [
+        "paymentMethod",
+        "purpose"
+      ],
+      "answered": [
+        "paymentMethod",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-17 가상몰에서 자원봉사자 워크숍 참석자용 이름표 목걸이 등을 조직카드로 34,000원(배송비 3,000원 포함)에 구매한 것으로 기록했습니다. 예산 항목은 물품·재료비이며, 첨부 자료는 시연용 표시가 있는 주문내역입니다.",
+      "checklist": [
+        {
+          "text": "카드 결제 전표를 첨부하고 지출결의서와 집행일자 및 금액이 일치하는지 확인하세요.",
+          "sourceUrl": "https://www.gwanak.go.kr/synapView.do?bcIdx=100856&cbIdx=279&streFileNm=abeb460b-48a4-423b-9702-a41674e9d267.hwp"
+        },
+        {
+          "text": "지출결의서를 준비하세요.",
+          "sourceUrl": "https://www.gangbuk.go.kr:18000/portal/cmmn/file/fileDown.do?menuNo=200162&atchFileId=ac9ab9b730e54ba896d0427bce6b5f81&fileSn=5"
+        },
+        {
+          "text": "구입 물품이 모두 보이는 사진을 첨부하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=66986&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "paymentMethod: 주문내역에는 신용카드로 표시돼 있어요. 단체 카드로 결제하셨나요, 개인 카드로 결제하셨나요?",
+        "purpose: 이름표 목걸이 등 주문하신 물품은 어떤 용도로 쓰셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,docType)",
+        "lookup_history",
+        "update(project,budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(paymentMethod,purpose)",
+        "search(서울시 지방보조금 정산 지침 물품구입 온라인 주문 보조금 전용카드 카드매출전표 거래명세서)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 23.4,
+      "score": {
+        "total": 100,
+        "read": {
+          "ok": 4,
+          "of": 4,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d08-taxi-personal",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-19",
+        "amount": 12500,
+        "merchant": "가상운수",
+        "item": "심야 택시 요금",
+        "paymentMethod": "personal",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "record": {
+        "date": "2026-11-19",
+        "amount": 12500,
+        "merchant": "가상운수",
+        "item": "심야 택시 요금",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 뒷정리 뒤 귀가",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비",
+        "payer": "이한결",
+        "reimbursement": "needed"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "purpose",
+        "payer"
+      ],
+      "answered": [
+        "purpose",
+        "payer",
+        "reimbursement"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-19 자원봉사자 워크숍 뒷정리 후 귀가에 쓴 가상운수 심야 택시 요금 12,500원을 여비·교통비로 기록했습니다. 시연용 영수증 기준으로 이한결이 개인카드로 결제했으며 환급 요청 상태입니다.",
+      "checklist": [
+        {
+          "text": "보조금 전용카드 사용이 원칙이므로, 이번 개인카드 결제를 해당 사업에서 예외로 인정할 수 있는지 담당자에게 확인하세요.",
+          "sourceUrl": "https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000251224"
+        },
+        {
+          "text": "정산 대상으로 확인되면 지출결의서에 집행내역을 정리하고, 해당 사업의 보탬e 등록 절차를 확인하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=66986&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "purpose: 어떤 업무 때문에 심야에 택시를 이용하셨나요?",
+        "payer: 개인카드로 결제한 분은 누구인가요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(project,budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(purpose,payer,reimbursement,docType)",
+        "search(서울시 지방보조금 심야 택시 교통비 개인카드 선결제 환급 정산 증빙 지침)",
+        "search(서울시 보조금 정산 개인카드 사용 택시비 심야 지출결의서 영수증 환급 증빙)",
+        "finish",
+        "|"
+      ],
+      "sources": 16,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 27.4,
+      "score": {
+        "total": 99,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 9,
+          "of": 9,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 0.875,
+        "humanTouches": 3,
+        "manualFields": 9
+      }
+    },
+    {
+      "id": "d09-handwritten-cash",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-22",
+        "amount": 35000,
+        "merchant": "가상꽃집",
+        "item": "꽃다발 구입",
+        "paymentMethod": "cash",
+        "budgetCategory": "물품·재료비"
+      },
+      "record": {
+        "date": "2026-11-22",
+        "amount": 35000,
+        "merchant": "가상꽃집",
+        "item": "꽃다발 구입",
+        "paymentMethod": "cash",
+        "purpose": "워크숍 강사 감사 꽃다발",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "간이영수증",
+      "asked": [
+        "project",
+        "purpose"
+      ],
+      "answered": [
+        "project",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026년 11월 22일 가상꽃집에서 ‘자원봉사자 워크숍’ 사업의 워크숍 강사 감사용 꽃다발을 현금 35,000원에 구입한 것으로 기록했습니다. 예산 항목은 물품·재료비이며, 첨부 영수증은 시연용으로 표시되어 있습니다.",
+      "checklist": [
+        {
+          "text": "해당 사업 지침에서 물품 사진을 요구하는지 확인하고, 요구하는 경우 구입한 꽃다발이 보이는 사진을 첨부하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=66986&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "project: 꽃다발 구입은 어느 사업이나 행사에 해당하나요?",
+        "purpose: 꽃다발은 어떤 용도로 구입하셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(project,purpose)",
+        "search(서울시 지방보조금 정산 강사 감사 꽃다발 물품 구입 현금 간이영수증 증빙 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 20.4,
+      "score": {
+        "total": 95,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0.5,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d10-no-receipt-parking",
+      "variant": "agent",
+      "firstRecord": {
+        "amount": 3000,
+        "item": "워크숍 주차비",
+        "paymentMethod": "cash",
+        "date": "2026-11-18",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 3000,
+        "item": "워크숍 주차비",
+        "paymentMethod": "cash",
+        "purpose": "워크숍 날 주차비",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "docType": "",
+      "asked": [
+        "purpose"
+      ],
+      "answered": [
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-18 자원봉사자 워크숍 주차비 3,000원을 현금으로 지출했으며, 영수증 미수취 건으로 메모를 바탕으로 기록했습니다. 예산 항목은 여비·교통비입니다.",
+      "checklist": [
+        {
+          "text": "서울시설공단 공영주차장을 이용한 경우, 주차장 홈페이지에서 간이영수증을 출력할 수 있는지 확인하세요.",
+          "sourceUrl": "https://www.sisul.or.kr/open_content/safety/bbs/bbsMsgDetail.do;jsessionid=qIaAaWV3ZRr51sWgR8foAjMRNuEsrWhYPkimUI0h6YX3StLETi183GRz1dWwQq0w.etisw1_servlet_user?msg_seq=197&bcd=faq&pgno=15"
+        }
+      ],
+      "questions": [
+        "purpose: 워크숍 주차비의 지출 목적을 어떻게 적으면 될까요?"
+      ],
+      "steps": [
+        "update(amount,item,paymentMethod)",
+        "lookup_history",
+        "update(date,project,budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(purpose)",
+        "search(서울시 지방보조금 워크숍 주차비 현금 영수증 미수취 대체 증빙 정산 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 17.5,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 3,
+          "of": 3,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [
+          "purpose"
+        ],
+        "restraint": 0.5,
+        "checklist": 0.5,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d11-long-items",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-16",
+        "amount": 132000,
+        "merchant": "가상문구",
+        "item": "문구 재료 구입",
+        "paymentMethod": "org_card",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "물품·재료비"
+      },
+      "record": {
+        "date": "2026-11-16",
+        "amount": 132000,
+        "merchant": "가상문구",
+        "item": "문구 재료 구입",
+        "paymentMethod": "org_card",
+        "purpose": "워크숍 모둠 활동 준비물",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "purpose"
+      ],
+      "answered": [
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-16 가상문구에서 자원봉사자 워크숍 모둠 활동 준비물로 문구 재료를 132,000원에 법인카드 일시불로 구입한 내역을 물품·재료비로 기록했습니다. 첨부 이미지는 시연용으로 표시되어 있으므로 실제 정산 반영 여부와 승인자는 담당자가 확인해 주세요.",
+      "checklist": [
+        {
+          "text": "실제 정산에 반영할 거래라면 집행 내역과 지출증빙을 보탬e에 등록해야 하는지 해당 사업 지침에서 확인하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "지출결의서에 집행 내역을 정리해야 하는지 해당 사업 지침에서 확인하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "purpose: 구입한 문구 재료는 어떤 활동에 사용하셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(project,budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(purpose)",
+        "search(서울시 지방보조금 정산 물품 재료비 문구 법인카드 카드매출전표 지출결의서 증빙 지침)",
+        "search(서울시 보조금 정산 물품구입 소모품 카드매출전표 지출결의서 거래명세서 증빙)",
+        "finish",
+        "|"
+      ],
+      "sources": 15,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 29.5,
+      "score": {
+        "total": 99,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 0.875,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d12-memo-says-payer",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 45000,
+        "merchant": "가상떡집",
+        "item": "워크숍 아침 다과",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 아침 간식으로 백설기 구입",
+        "payer": "박누리",
+        "reimbursement": "needed",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 45000,
+        "merchant": "가상떡집",
+        "item": "워크숍 아침 다과",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 아침 간식으로 백설기 구입",
+        "payer": "박누리",
+        "reimbursement": "needed",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "2026년 11월 18일 자원봉사자 워크숍 아침 다과(백설기 30개)로 가상떡집에서 45,000원을 지출해 식비·다과비로 기록했습니다. 박누리 님이 개인 체크카드로 결제해 환급 요청 상태이며, 환급 여부와 승인자는 담당자가 확인해야 합니다.",
+      "checklist": [
+        {
+          "text": "보조사업 전용카드 기준을 참고해, 해당 서울시 사업에서 개인카드 선결제 건을 환급할 수 있는지 담당자에게 확인하세요.",
+          "sourceUrl": "http://gase.kr/web/?module=file&act=procFileDownload&file_srl=16548&sid=65a60d54ebd2723fc3a13a06f92f47c2&module_srl=181"
+        }
+      ],
+      "questions": [],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,purpose,payer,reimbursement,docType)",
+        "lookup_history",
+        "update(project,budgetCategory)",
+        "check_bundle",
+        "search(서울시 지방보조금 워크숍 다과비 개인카드 선결제 환급 정산 증빙 지출결의서)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 6,
+      "searchCalls": 1,
+      "seconds": 23.6,
+      "score": {
+        "total": 95,
+        "read": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "final": {
+          "ok": 9,
+          "of": 9,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0.5,
+        "cost": 1,
+        "humanTouches": 0,
+        "manualFields": 9
+      }
+    }
+  ]
+}

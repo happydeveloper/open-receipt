@@ -10,6 +10,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { useEffect } from "react";
 import type { LandingCopy } from "@/lib/copy/landing.ko";
+import evalReport from "@/lib/eval-report.json";
 import { fill, localePath, type Locale } from "@/lib/i18n";
 import "./landing.css";
 import { LangSwitch, useHtmlLang } from "./lang-switch";
@@ -38,6 +39,71 @@ function Flow({ items, testId }: { items: [string, string][]; testId?: string })
 }
 function Cards({ items }: { items: [string, string][] }) {
   return <div className="lp-grid3">{items.map(([h, p]) => <div className="lp-card" key={h}><h3>{h}</h3><p>{p}</p></div>)}</div>;
+}
+
+/** 에이전트 평가 결과. 숫자는 lib/eval-report.json에서 온다 (evals/run.ts가 평가할 때마다 적는다). */
+function EvalSection({ locale, t }: { locale: Locale; t: LandingCopy["evals"] }) {
+  const history = evalReport.history;
+  const now = history[history.length - 1];
+  if (!now) return null;
+  const r = now.rubric;
+  const pairOf = (k: string): [number, number] => {
+    const v = (r as Record<string, unknown>)[k];
+    return Array.isArray(v) ? [Number(v[0]), Number(v[1])] : [Number(v), now.cases];
+  };
+  const [touched, fields] = r.humanTouches;
+  return (
+    <section id="eval" data-testid="eval">
+      <div className="lp-wrap">
+        <div className="lp-head">
+          <p className="lp-eyebrow">{t.eyebrow}</p>
+          <h2>{t.title}</h2>
+          <p className="lp-sub">{t.sub}</p>
+        </div>
+        <div className="lp-grid3" data-testid="eval-scores">
+          {(["total", "intent", "tools"] as const).map((k) => (
+            <div className="lp-card" key={k}><p>{t.scoreLabels[k]}</p><b className="lp-score">{now[k]}</b></div>
+          ))}
+        </div>
+        <p className="lp-note" style={{ marginTop: "var(--spacing-3)" }}>{fill(t.latest, { date: now.date, cases: now.cases, model: now.model })}</p>
+        <div className="lp-head" style={{ marginTop: "var(--spacing-10)" }}>
+          <h3>{t.frameworkTitle}</h3>
+        </div>
+        <ul className="lp-list"><Pairs items={t.framework} /></ul>
+        <div className="lp-head" style={{ marginTop: "var(--spacing-10)" }}>
+          <h3>{t.devTitle}</h3>
+          <p className="lp-sub">{t.devSub}</p>
+        </div>
+        <Flow items={t.devFlow} testId="eval-dev" />
+        <h3 style={{ marginTop: "var(--spacing-10)", marginBottom: "var(--spacing-3)" }}>{t.rubricTitle}</h3>
+        <div className="lp-table-wrap">
+          <table className="lp-table" data-testid="eval-rubric">
+            <thead><tr>{t.rubricHead.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+            <tbody>
+              {Object.entries(t.rubric).map(([k, [axis, what, result]]) => {
+                const [a, b] = pairOf(k);
+                return <tr key={k}><th>{axis}</th><td>{what}</td><td>{fill(result, { a, b })}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="lp-sub" style={{ marginTop: "var(--spacing-4)" }}>{fill(t.effort, { a: touched, b: fields, calls: r.modelCalls, seconds: r.seconds })}</p>
+        <h3 style={{ marginTop: "var(--spacing-10)", marginBottom: "var(--spacing-3)" }}>{t.historyTitle}</h3>
+        <div className="lp-table-wrap">
+          <table className="lp-table" data-testid="eval-history">
+            <thead><tr>{t.historyHead.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+            <tbody>
+              {[...history].reverse().map((h) => (
+                <tr key={h.date + h.note}><th>{h.date}</th><td>{locale === "ko" ? h.note : h.noteEn}</td><td>{h.total}</td><td>{h.intent}</td><td>{h.tools}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <h3 style={{ marginTop: "var(--spacing-10)", marginBottom: "var(--spacing-3)" }}>{t.limitsTitle}</h3>
+        <ul className="lp-list">{t.limits.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+    </section>
+  );
 }
 
 export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
@@ -183,6 +249,8 @@ export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
             <Cards items={t.principles.cards} />
           </div>
         </section>
+
+        <EvalSection locale={locale} t={t.evals} />
 
         <section id="tech">
           <div className="lp-wrap">

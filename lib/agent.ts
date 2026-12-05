@@ -213,7 +213,7 @@ export const EXPENSE_SYSTEM = `당신은 소규모 비영리단체·동아리의
 1. 가장 먼저, 영수증 이미지와 메모에 보이는 값(일자, 합계 금액, 가맹점, 결제 방식, 항목)을 update_record로 옮깁니다. 보이지 않는 값은 넣지 않습니다. item은 품목 나열이 아니라 "행사 다과"처럼 2~4단어의 지출 이름으로 씁니다. 이미지가 있으면 어떤 서류인지도 docType에 적습니다 (카드영수증, 간이영수증, 거래명세서, 주문내역(쇼핑몰 주문 화면 캡처), 이체확인증, 견적서, 기타).
 2. lookup_history로 이 단체의 지난 기록을 확인합니다. 지난 기록의 사업·행사가 하나뿐이고 이번 지출 날짜와 맞으면 project를 채웁니다. budgetCategory는 결과의 allowedBudgetCategories(이 단체의 예산 항목 목록) 가운데 이 지출에 가장 가까운 것으로 채웁니다. 비슷한 지난 지출이 있으면 그 항목을 따릅니다. 목록에 없는 이름을 새로 만들지 않습니다(목록이 없을 때만 알맞은 이름을 씁니다).
 3. check_bundle로 무엇이 빠졌는지 확인합니다.
-4. 스스로 알 수 없는 것만 ask_user로 묻습니다. 목적, 결제자, 환급 여부는 추측하지 말고 물으세요. 한 번에 최대 3개, 친근한 한국어로.
+4. 스스로 알 수 없는 것만 ask_user로 묻습니다. 목적, 결제자, 환급 여부는 추측하지 말고 물으세요. 다만 메모나 서류(이체확인증의 통장 표시·적요 등)에 무엇을 위한 지출인지 이미 적혀 있으면 그 말로 purpose를 채우고 다시 묻지 않습니다. 품목만 보고 목적을 짐작하지는 않습니다. 결제자와 환급 여부는 개인 카드·사비(personal)로 낸 지출에만 묻고, 조직카드·계좌이체·현금으로 낸 지출에는 묻지 않습니다. 한 번에 최대 3개, 친근한 한국어로.
 5. 필수 정보가 갖춰지면 search_guidelines로 이 지출과 관련된 공개 정산·증빙 지침을 찾습니다. 지출 종류(예: 다과비·회의비), 결제 방식(예: 개인카드 선결제 환급, 현금), 지원기관을 넣어 구체적으로 검색합니다. 결과가 일반론뿐이거나 관련이 없으면 검색어를 바꿔 다시 찾습니다. 예: "보조금 회의비 다과비 증빙서류 참석자 명단", "지출결의서 영수증 첨부 개인카드 사용 환급 지침".
 6. finish로 마무리합니다. summary는 두 문장 이내의 기록 요약, checklist는 담당자가 챙길 자료나 확인할 일입니다. 검색 결과에 적힌 서류·증빙·절차를 하나씩 따로 항목으로 만들어 2~4개를 목표로 합니다. 이 지출에 실제로 해당하는 것만 넣습니다.
 
@@ -276,9 +276,16 @@ export function normalizeField(f: RecordField, v: unknown, fromPerson = false): 
   return s;
 }
 
-/** 첫 사용자 메시지에 넣을 글 (메모와 현재 기록). */
-export function expenseKickoffText(memo: string, record: RecordValues, locked: string[], evidence: ExpenseRunInput["evidence"], hasImage: boolean): string {
+/** 오늘 날짜 (한국 시간, YYYY-MM-DD). */
+export const todayInKorea = (now = new Date()): string => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(now);
+
+/**
+ * 첫 사용자 메시지에 넣을 글 (메모와 현재 기록).
+ * 오늘 날짜를 알려 준다. 모델은 오늘이 며칠인지 모르므로, 알려 주지 않으면 "11월 20일"의 연도나 "어제"를 풀지 못해 되묻는다.
+ */
+export function expenseKickoffText(memo: string, record: RecordValues, locked: string[], evidence: ExpenseRunInput["evidence"], hasImage: boolean, today = todayInKorea()): string {
   return (
+    `오늘 날짜: ${today} (메모에 연도가 없거나 "어제", "지난주"처럼 적혀 있으면 이 날짜를 기준으로 풉니다)\n` +
     `메모: ${maskText(memo ?? "") || "(없음)"}\n` +
     `현재 기록: ${JSON.stringify(record)}\n` +
     `사람이 직접 넣은 필드: ${locked.join(", ") || "(없음)"}\n` +
@@ -314,6 +321,8 @@ export async function runExpenseAgent(input: ExpenseRunInput, deps: LinerDeps = 
   let finishWarned = false;
   let lastChecked = "";
   let docType = "";
+  // update_record만 연달아 부른 횟수. 다른 도구를 부르면 0으로 돌아간다.
+  let updatesInRow = 0;
 
   const tools: Tool[] = [
     {
@@ -336,11 +345,14 @@ export async function runExpenseAgent(input: ExpenseRunInput, deps: LinerDeps = 
         },
       },
       run(args) {
+        // 기록만 거듭 고치며 끝내지 못하는 일이 있다(같은 칸을 값만 바꿔 가며 되풀이). 세 번째부터는 받지 않고 다음 단계로 보낸다.
+        if (++updatesInRow > 2) return { result: { error: "기록을 연달아 고치고 있습니다. 더 고치지 말고 지금 기록으로 다음 단계(묻기, 검색, 마무리)로 진행하세요. 끝났다면 finish를 호출하세요.", record } };
         const applied: string[] = [];
         const skipped: string[] = [];
+        let changed = false;
         // 서류 종류는 기록 값이 아니라 사진에 대한 정보다. 따로 적어 둔다.
         const seen = normalizeDocType(args.docType);
-        if (seen && seen !== docType) { docType = seen; hooks.onDocType?.(seen); }
+        if (seen && seen !== docType) { docType = seen; changed = true; hooks.onDocType?.(seen); }
         for (const f of RECORD_FIELDS) {
           if (!(f in args)) continue;
           let v = normalizeField(f, args[f]);
@@ -351,10 +363,13 @@ export async function runExpenseAgent(input: ExpenseRunInput, deps: LinerDeps = 
             skipped.push(f);
             continue;
           }
+          if (record[f] !== v) changed = true;
           record[f] = v;
           aiFields.add(f);
           applied.push(f);
         }
+        // 이미 적힌 값을 그대로 다시 적는 호출이 되풀이되면 턴만 쓰고 끝내지 못한다. 바뀐 것이 없다고 알려 다음 단계로 보낸다.
+        if (!changed && !skipped.length) return { result: { note: "이미 같은 값이 기록되어 있습니다. 바뀐 것이 없습니다. 같은 값을 다시 적지 말고 다음 단계(묻기, 검색, 마무리)로 진행하세요.", record } };
         if (applied.length) hooks.onRecord?.(Object.fromEntries(applied.map((f) => [f, record[f as RecordField]])) as RecordValues);
         return {
           result: { applied, skippedBecauseUserEntered: skipped, record },
@@ -423,6 +438,9 @@ export async function runExpenseAgent(input: ExpenseRunInput, deps: LinerDeps = 
         for (const q of Array.isArray(args.questions) ? args.questions : []) {
           if (!q || !(RECORD_FIELDS as readonly string[]).includes(q.field) || typeof q.text !== "string" || !q.text.trim()) continue;
           const f = q.field as RecordField;
+          // 결제자와 환급 여부는 개인 카드·사비로 낸 지출에만 필요하다 (lib/status.ts의 규칙과 같다).
+          // 결제 방식을 아직 모를 때는 함께 물을 수 있다.
+          if ((f === "payer" || f === "reimbursement") && isFilled(record, "paymentMethod") && record.paymentMethod !== "personal") continue;
           const key = f === "payer" ? "reimbursement" : f; // 결제자와 환급 여부는 한 카드에서 함께 묻는다
           if (seen.has(key) || (isFilled(record, f) && !(f === "payer" || f === "reimbursement"))) continue;
           if ((f === "payer" || f === "reimbursement") && isFilled(record, "payer") && isFilled(record, "reimbursement")) continue;
@@ -469,6 +487,7 @@ export async function runExpenseAgent(input: ExpenseRunInput, deps: LinerDeps = 
   ];
 
   // 화면이 질문 도구를 제공하지 않은 실행에서는 묻지 않고 있는 정보로 마무리하게 한다.
+  for (const t of tools) if (t.name !== "update_record") { const run = t.run.bind(t); t.run = (a, c) => { updatesInRow = 0; return run(a, c); }; }
   const usable = canAsk ? tools : tools.filter((t) => t.name !== "ask_user");
   const system = canAsk ? EXPENSE_SYSTEM : EXPENSE_SYSTEM + "\n\n이번 실행에서는 사용자에게 물을 수 없습니다. 있는 정보로 기록을 채우고, 빠진 것은 그대로 둔 채 finish로 마무리하세요.";
   const stop = (await runLoop({ system, messages, tools: usable, deps, hooks, vault })) as any;

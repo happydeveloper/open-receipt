@@ -1,0 +1,681 @@
+{
+  "label": "oneshot",
+  "set": "dev",
+  "variant": "oneshot",
+  "model": "liner-gpt-router",
+  "total": {
+    "score": 81.8,
+    "read": "55/55",
+    "final": "69/90",
+    "guessed": 0,
+    "overAsked": 0,
+    "checklist": 0,
+    "humanTouches": "21/90",
+    "modelCalls": 1,
+    "seconds": 2.9
+  },
+  "cases": [
+    {
+      "id": "d01-mart-personal",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "○○마트 워크숍점",
+        "item": "과자·음료 및 일회용품",
+        "paymentMethod": "personal",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "○○마트 워크숍점",
+        "item": "과자·음료 및 일회용품",
+        "paymentMethod": "personal",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 4.2,
+      "score": {
+        "total": 78,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 9,
+          "wrong": [
+            "purpose",
+            "payer",
+            "reimbursement"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 3,
+        "manualFields": 9
+      }
+    },
+    {
+      "id": "d02-slip-vat",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "가상페이먼츠(가상몰)",
+        "paymentMethod": "org_card",
+        "project": "자원봉사자 워크숍"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 26400,
+        "merchant": "가상페이먼츠(가상몰)",
+        "paymentMethod": "org_card",
+        "project": "자원봉사자 워크숍"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 3.6,
+      "score": {
+        "total": 75,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 4,
+          "of": 7,
+          "wrong": [
+            "budgetCategory",
+            "purpose",
+            "item"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 3,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d03-banner-card-unknown",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 18000,
+        "merchant": "가상인쇄소",
+        "item": "워크숍 현수막 제작",
+        "purpose": "워크숍 현수막 제작",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "홍보·인쇄비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 18000,
+        "merchant": "가상인쇄소",
+        "item": "워크숍 현수막 제작",
+        "purpose": "워크숍 현수막 제작",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "홍보·인쇄비"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 3.7,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 3,
+          "of": 3,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 7,
+          "wrong": [
+            "paymentMethod"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d04-discount-two-projects",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-12-03",
+        "amount": 110000,
+        "merchant": "가상식당",
+        "item": "백반 정식과 음료",
+        "paymentMethod": "cash",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-12-03",
+        "amount": 110000,
+        "merchant": "가상식당",
+        "item": "백반 정식과 음료",
+        "paymentMethod": "cash",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "간이영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.7,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 7,
+          "wrong": [
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d05-memo-fee",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-20",
+        "amount": 200000,
+        "item": "워크숍 강사 사례비",
+        "paymentMethod": "transfer",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "강사비·사례비"
+      },
+      "record": {
+        "date": "2026-11-20",
+        "amount": 200000,
+        "item": "워크숍 강사 사례비",
+        "paymentMethod": "transfer",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "강사비·사례비"
+      },
+      "docType": "",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.6,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 3,
+          "of": 3,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 7,
+          "wrong": [
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d06-transfer-slip",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-21",
+        "amount": 150000,
+        "merchant": "가상문화센터",
+        "item": "워크숍 대관료",
+        "paymentMethod": "transfer",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "대관·임차료",
+        "payer": "다온 나눔모임"
+      },
+      "record": {
+        "date": "2026-11-21",
+        "amount": 150000,
+        "merchant": "가상문화센터",
+        "item": "워크숍 대관료",
+        "paymentMethod": "transfer",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "대관·임차료",
+        "payer": "다온 나눔모임"
+      },
+      "docType": "이체확인증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.8,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 7,
+          "wrong": [
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d07-order-shipping",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-17",
+        "amount": 34000,
+        "merchant": "가상몰",
+        "item": "이름표 목걸이 외 1건",
+        "budgetCategory": "물품·재료비"
+      },
+      "record": {
+        "date": "2026-11-17",
+        "amount": 34000,
+        "merchant": "가상몰",
+        "item": "이름표 목걸이 외 1건",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "주문내역",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.5,
+      "score": {
+        "total": 75,
+        "read": {
+          "ok": 4,
+          "of": 4,
+          "wrong": []
+        },
+        "final": {
+          "ok": 4,
+          "of": 7,
+          "wrong": [
+            "paymentMethod",
+            "project",
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 3,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d08-taxi-personal",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-19",
+        "amount": 12500,
+        "merchant": "가상운수",
+        "item": "택시 이용 요금",
+        "paymentMethod": "personal",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "record": {
+        "date": "2026-11-19",
+        "amount": 12500,
+        "merchant": "가상운수",
+        "item": "택시 이용 요금",
+        "paymentMethod": "personal",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.6,
+      "score": {
+        "total": 78,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 9,
+          "wrong": [
+            "purpose",
+            "payer",
+            "reimbursement"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 3,
+        "manualFields": 9
+      }
+    },
+    {
+      "id": "d09-handwritten-cash",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-22",
+        "amount": 35000,
+        "merchant": "가상꽃집",
+        "item": "꽃다발 구입",
+        "paymentMethod": "cash",
+        "budgetCategory": "물품·재료비"
+      },
+      "record": {
+        "date": "2026-11-22",
+        "amount": 35000,
+        "merchant": "가상꽃집",
+        "item": "꽃다발 구입",
+        "paymentMethod": "cash",
+        "budgetCategory": "물품·재료비"
+      },
+      "docType": "간이영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.3,
+      "score": {
+        "total": 80,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 5,
+          "of": 7,
+          "wrong": [
+            "project",
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d10-no-receipt-parking",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 3000,
+        "item": "워크숍 주차비",
+        "paymentMethod": "cash",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 3000,
+        "item": "워크숍 주차비",
+        "paymentMethod": "cash",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "여비·교통비"
+      },
+      "docType": "",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.2,
+      "score": {
+        "total": 85,
+        "read": {
+          "ok": 3,
+          "of": 3,
+          "wrong": []
+        },
+        "final": {
+          "ok": 6,
+          "of": 7,
+          "wrong": [
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d11-long-items",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-16",
+        "amount": 132000,
+        "merchant": "가상문구",
+        "item": "문구용품 구입",
+        "paymentMethod": "org_card",
+        "budgetCategory": "물품·재료비",
+        "reimbursement": "not_needed"
+      },
+      "record": {
+        "date": "2026-11-16",
+        "amount": 132000,
+        "merchant": "가상문구",
+        "item": "문구용품 구입",
+        "paymentMethod": "org_card",
+        "budgetCategory": "물품·재료비",
+        "reimbursement": "not_needed"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 2.9,
+      "score": {
+        "total": 80,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 5,
+          "of": 7,
+          "wrong": [
+            "project",
+            "purpose"
+          ]
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "d12-memo-says-payer",
+      "variant": "oneshot",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 45000,
+        "merchant": "가상떡집",
+        "item": "백설기 30개",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 아침 간식",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비",
+        "payer": "박누리",
+        "reimbursement": "needed"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 45000,
+        "merchant": "가상떡집",
+        "item": "백설기 30개",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 아침 간식",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비",
+        "payer": "박누리",
+        "reimbursement": "needed"
+      },
+      "docType": "카드영수증",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "",
+      "checklist": [],
+      "sources": 0,
+      "modelCalls": 1,
+      "searchCalls": 0,
+      "seconds": 3,
+      "score": {
+        "total": 90,
+        "read": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "final": {
+          "ok": 9,
+          "of": 9,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0,
+        "cost": 1,
+        "humanTouches": 0,
+        "manualFields": 9
+      }
+    }
+  ]
+}

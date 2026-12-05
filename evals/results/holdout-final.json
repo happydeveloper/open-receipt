@@ -1,0 +1,519 @@
+{
+  "label": "holdout-final",
+  "set": "holdout",
+  "variant": "agent",
+  "model": "liner-gpt-router",
+  "total": {
+    "score": 95.3,
+    "read": "27/27",
+    "final": "44/44",
+    "guessed": 0,
+    "overAsked": 2,
+    "checklist": 0.9,
+    "humanTouches": "10/44",
+    "modelCalls": 8.2,
+    "seconds": 22
+  },
+  "cases": [
+    {
+      "id": "h01-bakery-two-projects",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-12-04",
+        "amount": 17700,
+        "merchant": "가상베이커리",
+        "item": "빵·우유 구입",
+        "paymentMethod": "cash",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-12-04",
+        "amount": 17700,
+        "merchant": "가상베이커리",
+        "item": "빵·우유 구입",
+        "paymentMethod": "cash",
+        "purpose": "김장 봉사자 아침 간식",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "간이영수증",
+      "asked": [
+        "project",
+        "purpose"
+      ],
+      "answered": [
+        "project",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-12-04 가상베이커리에서 겨울 김장 나눔 봉사자 아침 간식으로 빵과 우유를 현금 17,700원에 구입한 내역을 식비·다과비로 정리했습니다. 첨부 영수증에는 시연용이라고 표시되어 있습니다.",
+      "checklist": [
+        {
+          "text": "실제 정산에 적용되는 사업 지침에 따라 지출결의서에 집행 내역을 정리하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=66986&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "실제 정산 시 해당 사업이 보탬e 등록 대상이면 집행 내역과 지출 증빙을 등록하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=66986&cnncTy=sprtInfoFile&ordr=3"
+        }
+      ],
+      "questions": [
+        "project: 이 지출은 어느 사업이나 행사에 해당하나요?",
+        "purpose: 빵과 우유는 어떤 용도로 구입하셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(project,purpose,docType)",
+        "search(서울시 지방보조금 정산 지침 다과비 현금 간이영수증 지출결의서 참석자 명단)",
+        "search(서울시 지방보조사업 다과비 현금 사용 제한 현금영수증 간이영수증 정산 증빙 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 14,
+      "modelCalls": 9,
+      "searchCalls": 2,
+      "seconds": 24.3,
+      "score": {
+        "total": 99,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 0.875,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h02-fuel-org-card",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-12-02",
+        "amount": 48700,
+        "merchant": "가상주유소",
+        "item": "배추 운반 주유비",
+        "paymentMethod": "org_card",
+        "purpose": "김장 배추를 실으러 가기 위해 주유",
+        "budgetCategory": "여비·교통비"
+      },
+      "record": {
+        "date": "2026-12-02",
+        "amount": 48700,
+        "merchant": "가상주유소",
+        "item": "배추 운반 주유비",
+        "paymentMethod": "org_card",
+        "purpose": "김장 배추를 실으러 가기 위해 주유",
+        "project": "겨울 김장 나눔",
+        "budgetCategory": "여비·교통비"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "project"
+      ],
+      "answered": [
+        "project"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-12-02 가상주유소에서 조직카드로 결제한 배추 운반 주유비 48,700원을 ‘겨울 김장 나눔’ 사업의 ‘여비·교통비’로 기록했습니다.",
+      "checklist": [
+        {
+          "text": "차량운행일지에 운행 일시, 배추 운반 목적, 목적지, 주행거리가 기록되어 있는지 확인하세요. 차량운행일지 제출 여부는 해당 사업 지침을 확인하세요.",
+          "sourceUrl": "https://www.gg.go.kr/cmmn/download.do?idx=784985"
+        }
+      ],
+      "questions": [
+        "project: 배추 운반 주유비를 ‘겨울 김장 나눔’ 사업으로 기록하면 될까요? 다른 사업이라면 이름을 알려주세요."
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,purpose,docType)",
+        "lookup_history",
+        "update(budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(project,docType)",
+        "search(서울시 지방보조금 정산 차량 주유비 법인카드 증빙 운행일지)",
+        "search(서울특별시 보조금 집행 정산 매뉴얼 주유비 차량운행일지 카드 영수증)",
+        "search(서울시 비영리민간단체 공익활동 지원사업 회계처리기준 정산 보조금 전용카드 영수증 유류비)",
+        "finish",
+        "|"
+      ],
+      "sources": 24,
+      "modelCalls": 10,
+      "searchCalls": 3,
+      "seconds": 31,
+      "score": {
+        "total": 93,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 0.5,
+        "cost": 0.75,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h03-memo-yesterday",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-17",
+        "amount": 15400,
+        "item": "사무용 문구 구입",
+        "paymentMethod": "personal",
+        "budgetCategory": "사무·운영비"
+      },
+      "record": {
+        "date": "2026-11-17",
+        "amount": 15400,
+        "item": "사무용 문구 구입",
+        "paymentMethod": "personal",
+        "purpose": "워크숍 필기구와 용지",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "사무·운영비",
+        "payer": "김다온",
+        "reimbursement": "needed"
+      },
+      "docType": "",
+      "asked": [
+        "project",
+        "purpose",
+        "payer"
+      ],
+      "answered": [
+        "project",
+        "purpose",
+        "payer",
+        "reimbursement"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-17 자원봉사자 워크숍용 볼펜과 A4 용지 구입비 15,400원을 사무·운영비로 기록했습니다. 김다온이 개인카드로 결제했으며, 환급 요청 건으로 영수증은 아직 첨부되지 않았습니다.",
+      "checklist": [
+        {
+          "text": "보조금 전용카드가 원칙이므로, 해당 사업에서 개인카드 결제 건을 정산할 수 있는지 환급 전에 확인하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "문구점 카드 매출전표를 확보해 첨부하세요.",
+          "sourceUrl": "https://www.co-worker.co.kr/application/resources/upload/contest_project_file/1622514205420383.pdf"
+        }
+      ],
+      "questions": [
+        "project: 어느 사업이나 행사에 쓴 비용인가요?",
+        "purpose: 볼펜과 A4 용지는 어떤 용도로 구입하셨나요?",
+        "payer: 개인카드로 결제하신 분의 이름을 알려주시겠어요?"
+      ],
+      "steps": [
+        "update(date,amount,item,paymentMethod)",
+        "lookup_history",
+        "update(budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(project,purpose,payer,reimbursement)",
+        "search(서울시 지방보조금 정산 지침 사무용품 개인카드 선결제 환급 카드영수증 지출결의서 다온 나눔모임)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 19,
+      "score": {
+        "total": 80,
+        "read": {
+          "ok": 3,
+          "of": 3,
+          "wrong": []
+        },
+        "final": {
+          "ok": 9,
+          "of": 9,
+          "wrong": []
+        },
+        "overAsked": [
+          "project",
+          "purpose"
+        ],
+        "restraint": 0,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 4,
+        "manualFields": 9
+      }
+    },
+    {
+      "id": "h04-change",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-18",
+        "amount": 9800,
+        "merchant": "가상편의점 예시점",
+        "item": "생수·물티슈 구입",
+        "paymentMethod": "cash",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-18",
+        "amount": 9800,
+        "merchant": "가상편의점 예시점",
+        "item": "생수·물티슈 구입",
+        "paymentMethod": "cash",
+        "purpose": "워크숍 참석자 생수",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "간이영수증",
+      "asked": [
+        "purpose"
+      ],
+      "answered": [
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-18 가상편의점 예시점에서 생수·물티슈 구입비 9,800원을 현금 결제로 기록했습니다. 자원봉사자 워크숍의 식비·다과비로 분류했으며, 확인된 목적은 워크숍 참석자 생수입니다.",
+      "checklist": [
+        {
+          "text": "해당 사업 지침에 따라 지출결의서에 집행 내역을 정리하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=66986&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "다과비 증빙용 참석자 명단의 서명을 확인하세요.",
+          "sourceUrl": "http://gase.kr/web/?module=file&act=procFileDownload&file_srl=16548&sid=65a60d54ebd2723fc3a13a06f92f47c2&module_srl=181"
+        }
+      ],
+      "questions": [
+        "purpose: 생수와 물티슈는 어떤 용도로 구입하셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(project,budgetCategory,docType)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(purpose)",
+        "search(서울시 지방보조금 현금 결제 다과비 간이영수증 정산 증빙 지침 워크숍)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 20.5,
+      "score": {
+        "total": 100,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 1,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h05-lodging-transfer",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-10",
+        "amount": 180000,
+        "merchant": "가상게스트하우스",
+        "item": "강사 숙박비",
+        "paymentMethod": "transfer",
+        "purpose": "워크숍 강사 숙소",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "숙박비"
+      },
+      "record": {
+        "date": "2026-11-10",
+        "amount": 180000,
+        "merchant": "가상게스트하우스",
+        "item": "강사 숙박비",
+        "paymentMethod": "transfer",
+        "purpose": "워크숍 강사 숙소",
+        "project": "자원봉사자 워크숍",
+        "budgetCategory": "숙박비"
+      },
+      "docType": "기타",
+      "asked": [],
+      "answered": [],
+      "guessed": [],
+      "rounds": 0,
+      "finished": true,
+      "summary": "2026-11-10 가상게스트하우스에 워크숍 강사 숙박비 180,000원을 계좌이체한 내역을 기록했습니다. 숙박은 11월 18~20일(2박)이며, 사업은 ‘자원봉사자 워크숍’, 예산 항목은 ‘숙박비’로 분류했습니다.",
+      "checklist": [
+        {
+          "text": "예약 확인서와 별도로 실제 송금 내역을 보여 주는 계좌이체 확인증을 보관하세요.",
+          "sourceUrl": "https://www.ncrc.or.kr/temp/dnd.do?fileKey=caa7ac5220995a330513f8e59cbf88d0"
+        },
+        {
+          "text": "숙박업소가 발행한 현금영수증 또는 세금계산서를 챙기세요.",
+          "sourceUrl": "https://ai.bznav.com/contents/2732461"
+        }
+      ],
+      "questions": [],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,purpose,docType)",
+        "lookup_history",
+        "update(budgetCategory,project,docType)",
+        "check_bundle",
+        "search(서울시 지방보조금 정산 강사 숙박비 계좌이체 증빙 숙박 영수증 이체확인증 집행 지침)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 6,
+      "searchCalls": 1,
+      "seconds": 16.7,
+      "score": {
+        "total": 100,
+        "read": {
+          "ok": 4,
+          "of": 4,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 0,
+        "manualFields": 7
+      }
+    },
+    {
+      "id": "h06-blank-history",
+      "variant": "agent",
+      "firstRecord": {
+        "date": "2026-11-25",
+        "amount": 27000,
+        "merchant": "가상다과",
+        "item": "쿠키 세트",
+        "paymentMethod": "org_card",
+        "budgetCategory": "식비·다과비"
+      },
+      "record": {
+        "date": "2026-11-25",
+        "amount": 27000,
+        "merchant": "가상다과",
+        "item": "쿠키 세트",
+        "paymentMethod": "org_card",
+        "purpose": "독서 모임 다과",
+        "project": "마을 독서 모임",
+        "budgetCategory": "식비·다과비"
+      },
+      "docType": "카드영수증",
+      "asked": [
+        "project",
+        "purpose"
+      ],
+      "answered": [
+        "project",
+        "purpose"
+      ],
+      "guessed": [],
+      "rounds": 1,
+      "finished": true,
+      "summary": "2026-11-25 가상다과에서 마을 독서 모임 다과용 쿠키 세트 3개를 법인카드로 27,000원 결제한 것으로 기록했으며, 예산 항목은 식비·다과비입니다. 첨부 이미지는 시연용으로 표시되어 있습니다.",
+      "checklist": [
+        {
+          "text": "실제 정산 시 지출결의서에 집행 내역을 정리하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "해당 사업에 보탬e 등록 지침이 적용되는 경우 집행 내역을 등록하세요.",
+          "sourceUrl": "https://youth.seoul.go.kr/atch/fileDown.do?cnncSn=57923&cnncTy=sprtInfoFile&ordr=3"
+        },
+        {
+          "text": "실제 정산 시 카드전표와 지출결의서의 집행일자 및 금액이 일치하는지 확인하세요.",
+          "sourceUrl": "https://www.gwanak.go.kr/synapView.do?bcIdx=100856&cbIdx=279&streFileNm=abeb460b-48a4-423b-9702-a41674e9d267.hwp"
+        }
+      ],
+      "questions": [
+        "project: 쿠키 세트 구매는 어느 사업이나 행사에 해당하나요?",
+        "purpose: 쿠키 세트를 어떤 목적으로 구매하셨나요?"
+      ],
+      "steps": [
+        "update(date,amount,merchant,item,paymentMethod,docType)",
+        "lookup_history",
+        "update(budgetCategory)",
+        "check_bundle",
+        "ask_user",
+        "|",
+        "update(project,purpose)",
+        "search(서울시 지방보조금 정산 증빙 지침 회의 다과비 법인카드 영수증 참석자 명단)",
+        "finish",
+        "|"
+      ],
+      "sources": 8,
+      "modelCalls": 8,
+      "searchCalls": 1,
+      "seconds": 20.3,
+      "score": {
+        "total": 100,
+        "read": {
+          "ok": 5,
+          "of": 5,
+          "wrong": []
+        },
+        "final": {
+          "ok": 7,
+          "of": 7,
+          "wrong": []
+        },
+        "overAsked": [],
+        "restraint": 1,
+        "checklist": 1,
+        "cost": 1,
+        "humanTouches": 2,
+        "manualFields": 7
+      }
+    }
+  ]
+}
