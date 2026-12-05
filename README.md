@@ -47,6 +47,7 @@ API 키는 서버(`lib/liner.ts`)에서만 읽습니다. 키가 없어도 앱은
 | --- | --- | --- |
 | `LINER_API_KEY` | 에이전트를 쓰려면 | Liner Platform API 키 |
 | `LINER_MODEL` | 선택 | 모델 이름. 기본값 `liner-gpt-router` |
+| `LINER_ROUTING` | 선택 | 라우터가 모델을 고를 때의 우선순위. `cost`, `balanced`, `quality`. 비우면 모든 일에 `cost`. 일마다 따로 정하려면 `LINER_ROUTING_EXPENSE`, `_CLOSE`, `_GROUP`, `_RETURN` |
 | `BLOB_READ_WRITE_TOKEN` | 배포 환경에서 단체 공간을 쓰려면 | Vercel Blob 저장소 토큰. Vercel에서 Blob 저장소를 연결하면 자동으로 들어갑니다. 로컬 개발에서는 없어도 되고 `.data/` 폴더에 저장합니다 |
 | `NEXT_PUBLIC_SOURCE_URL` | 선택 | 소스 저장소 주소. 넣으면 소개 페이지에 "소스 코드 받기" 버튼이 나옵니다 |
 | `NEXT_PUBLIC_SITE_URL` | 선택 | 이 사이트의 주소 (예: `https://example.org`). 검색 엔진에 언어별 주소를 알릴 때 씁니다. 비우면 Vercel의 운영 주소를 씁니다 |
@@ -73,6 +74,7 @@ Vercel에 올리는 경우: 저장소를 Vercel 프로젝트로 가져오고, �
 호출 방식:
 
 - **Model API**: `POST https://platform.liner.com/api/v1/chat/completions`. 기본 모델은 `liner-gpt-router`이고, 도구 호출을 필수로 겁니다(`tool_choice: "required"`). 영수증 사진은 메시지의 이미지 파트(data URI)로 보냅니다.
+- **모델 라우터와 비용**: `liner-gpt-router`는 요청마다 실제 모델을 고르고, 답한 모델의 값으로 청구합니다. 열린영수증은 `routing_strategy: "cost"`(비용 우선)를 기본으로 보냅니다. 글만 오가는 일(마감 점검, 같은 거래 찾기, 되돌림 근거, 사진 없는 지출)에서 균형 우선의 1/10~1/20 값이었고 결과물은 같은 수준이었습니다(2026-12-05, 일마다 세 번씩, `npm run eval:routing`). 사진이 든 요청은 Liner가 정해진 모델로 답하므로 이 값의 영향을 받지 않습니다. 지출 평가 18문제는 비용 우선에서 97.5점이었습니다(균형 기준 96.7점, 흔들리는 폭 2~3점).
 - **Search API**: `POST https://platform.liner.com/api/v1/tools/search/web`. 한 번에 8건을 받습니다.
 - **키 보호**: `LINER_API_KEY`는 서버에서만 읽고 브라우저로 나가지 않습니다. 테스트가 이를 확인합니다(`tests/proxy.test.ts`).
 - **실패 대비**: 429와 5xx는 한 번 다시 시도하고, 30초 안에 응답이 없으면 끊습니다. 어떤 오류든 사용자는 직접 입력으로 계속할 수 있습니다.

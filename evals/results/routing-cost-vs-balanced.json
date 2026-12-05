@@ -1,0 +1,418 @@
+{
+  "label": "cost-vs-balanced",
+  "model": "liner-gpt-router",
+  "rows": [
+    {
+      "task": "close",
+      "routing": "cost",
+      "run": 1,
+      "seconds": 10.5,
+      "calls": 5,
+      "models": {
+        "gpt-6-luna": 3,
+        "gpt-6.1-terra": 2
+      },
+      "prompt": 6396,
+      "cached": 1880,
+      "completion": 293,
+      "cost": null,
+      "estimate": 0.003709,
+      "outcome": "요청 문안 1건, 브리핑 158자",
+      "error": ""
+    },
+    {
+      "task": "close",
+      "routing": "cost",
+      "run": 2,
+      "seconds": 8.2,
+      "calls": 5,
+      "models": {
+        "gpt-6-luna": 5
+      },
+      "prompt": 6501,
+      "cached": 1927,
+      "completion": 299,
+      "cost": null,
+      "estimate": 0.000626,
+      "outcome": "요청 문안 1건, 브리핑 150자",
+      "error": ""
+    },
+    {
+      "task": "close",
+      "routing": "cost",
+      "run": 3,
+      "seconds": 8.2,
+      "calls": 5,
+      "models": {
+        "gpt-6-luna": 5
+      },
+      "prompt": 5647,
+      "cached": 1504,
+      "completion": 295,
+      "cost": null,
+      "estimate": 0.000577,
+      "outcome": "요청 문안 1건, 브리핑 156자",
+      "error": ""
+    },
+    {
+      "task": "close",
+      "routing": "balanced",
+      "run": 1,
+      "seconds": 5.6,
+      "calls": 4,
+      "models": {
+        "gpt-6.2-sol": 3,
+        "gpt-6-luna": 1
+      },
+      "prompt": 3297,
+      "cached": 0,
+      "completion": 257,
+      "cost": null,
+      "estimate": 0.006147,
+      "outcome": "요청 문안 1건, 브리핑 154자",
+      "error": ""
+    },
+    {
+      "task": "close",
+      "routing": "balanced",
+      "run": 2,
+      "seconds": 5.8,
+      "calls": 4,
+      "models": {
+        "gpt-6.2-sol": 3,
+        "gpt-6-luna": 1
+      },
+      "prompt": 3293,
+      "cached": 0,
+      "completion": 235,
+      "cost": null,
+      "estimate": 0.006097,
+      "outcome": "요청 문안 1건, 브리핑 121자",
+      "error": ""
+    },
+    {
+      "task": "close",
+      "routing": "balanced",
+      "run": 3,
+      "seconds": 6,
+      "calls": 4,
+      "models": {
+        "gpt-6.2-sol": 3,
+        "gpt-6-luna": 1
+      },
+      "prompt": 3292,
+      "cached": 0,
+      "completion": 246,
+      "cost": null,
+      "estimate": 0.006093,
+      "outcome": "요청 문안 1건, 브리핑 145자",
+      "error": ""
+    },
+    {
+      "task": "return",
+      "routing": "cost",
+      "run": 1,
+      "seconds": 4.4,
+      "calls": 2,
+      "models": {
+        "gpt-6-luna": 2
+      },
+      "prompt": 2497,
+      "cached": 0,
+      "completion": 251,
+      "cost": null,
+      "estimate": 0.000375,
+      "outcome": "근거 2건, 출처 2건",
+      "error": ""
+    },
+    {
+      "task": "return",
+      "routing": "cost",
+      "run": 2,
+      "seconds": 8.7,
+      "calls": 3,
+      "models": {
+        "gpt-6-luna": 3
+      },
+      "prompt": 5700,
+      "cached": 1818,
+      "completion": 307,
+      "cost": null,
+      "estimate": 0.00056,
+      "outcome": "근거 2건, 출처 1건",
+      "error": ""
+    },
+    {
+      "task": "return",
+      "routing": "cost",
+      "run": 3,
+      "seconds": 8.8,
+      "calls": 3,
+      "models": {
+        "gpt-6-luna": 3
+      },
+      "prompt": 5554,
+      "cached": 1670,
+      "completion": 234,
+      "cost": null,
+      "estimate": 0.000522,
+      "outcome": "근거 2건, 출처 2건",
+      "error": ""
+    },
+    {
+      "task": "return",
+      "routing": "balanced",
+      "run": 1,
+      "seconds": 11.2,
+      "calls": 3,
+      "models": {
+        "gpt-6.2-sol": 3
+      },
+      "prompt": 5699,
+      "cached": 1327,
+      "completion": 226,
+      "cost": null,
+      "estimate": 0.011137,
+      "outcome": "근거 1건, 출처 1건",
+      "error": ""
+    },
+    {
+      "task": "return",
+      "routing": "balanced",
+      "run": 2,
+      "seconds": 10.7,
+      "calls": 3,
+      "models": {
+        "gpt-6.2-sol": 3
+      },
+      "prompt": 5239,
+      "cached": 1188,
+      "completion": 194,
+      "cost": null,
+      "estimate": 0.010161,
+      "outcome": "근거 1건, 출처 1건",
+      "error": ""
+    },
+    {
+      "task": "return",
+      "routing": "balanced",
+      "run": 3,
+      "seconds": 12.5,
+      "calls": 3,
+      "models": {
+        "gpt-6.2-sol": 3
+      },
+      "prompt": 5935,
+      "cached": 1581,
+      "completion": 219,
+      "cost": null,
+      "estimate": 0.011056,
+      "outcome": "근거 1건, 출처 1건",
+      "error": ""
+    },
+    {
+      "task": "group",
+      "routing": "cost",
+      "run": 1,
+      "seconds": 4.2,
+      "calls": 3,
+      "models": {
+        "gpt-6-luna": 3
+      },
+      "prompt": 2806,
+      "cached": 0,
+      "completion": 177,
+      "cost": null,
+      "estimate": 0.000369,
+      "outcome": "묶음 1개 (a+b+c)",
+      "error": ""
+    },
+    {
+      "task": "group",
+      "routing": "cost",
+      "run": 2,
+      "seconds": 3.2,
+      "calls": 3,
+      "models": {
+        "gpt-6-luna": 3
+      },
+      "prompt": 2853,
+      "cached": 0,
+      "completion": 242,
+      "cost": null,
+      "estimate": 0.000406,
+      "outcome": "묶음 1개 (a+b+c)",
+      "error": ""
+    },
+    {
+      "task": "group",
+      "routing": "cost",
+      "run": 3,
+      "seconds": 3.8,
+      "calls": 3,
+      "models": {
+        "gpt-6-luna": 3
+      },
+      "prompt": 2832,
+      "cached": 0,
+      "completion": 289,
+      "cost": null,
+      "estimate": 0.000428,
+      "outcome": "묶음 1개 (a+b+c)",
+      "error": ""
+    },
+    {
+      "task": "group",
+      "routing": "balanced",
+      "run": 1,
+      "seconds": 5.6,
+      "calls": 3,
+      "models": {
+        "gpt-6.2-sol": 3
+      },
+      "prompt": 2813,
+      "cached": 0,
+      "completion": 166,
+      "cost": null,
+      "estimate": 0.007286,
+      "outcome": "묶음 1개 (a+b)",
+      "error": ""
+    },
+    {
+      "task": "group",
+      "routing": "balanced",
+      "run": 2,
+      "seconds": 4.7,
+      "calls": 3,
+      "models": {
+        "gpt-6.2-sol": 3
+      },
+      "prompt": 2802,
+      "cached": 0,
+      "completion": 152,
+      "cost": null,
+      "estimate": 0.007124,
+      "outcome": "묶음 1개 (a+b)",
+      "error": ""
+    },
+    {
+      "task": "group",
+      "routing": "balanced",
+      "run": 3,
+      "seconds": 4.9,
+      "calls": 3,
+      "models": {
+        "gpt-6.2-sol": 3
+      },
+      "prompt": 2818,
+      "cached": 0,
+      "completion": 186,
+      "cost": null,
+      "estimate": 0.007496,
+      "outcome": "묶음 1개 (a+b)",
+      "error": ""
+    },
+    {
+      "task": "expense",
+      "routing": "cost",
+      "run": 1,
+      "seconds": 6.7,
+      "calls": 5,
+      "models": {
+        "gpt-6.1-terra": 5
+      },
+      "prompt": 9360,
+      "cached": 8730,
+      "completion": 143,
+      "cost": null,
+      "estimate": 0.001781,
+      "outcome": "일자 2026-11-20, 금액 12500, 결제 transfer, 끝남 ask",
+      "error": ""
+    },
+    {
+      "task": "expense",
+      "routing": "cost",
+      "run": 2,
+      "seconds": 6.7,
+      "calls": 5,
+      "models": {
+        "gpt-6.1-terra": 5
+      },
+      "prompt": 9350,
+      "cached": 8524,
+      "completion": 141,
+      "cost": null,
+      "estimate": 0.001957,
+      "outcome": "일자 2026-11-20, 금액 12500, 결제 transfer, 끝남 ask",
+      "error": ""
+    },
+    {
+      "task": "expense",
+      "routing": "cost",
+      "run": 3,
+      "seconds": 7.4,
+      "calls": 5,
+      "models": {
+        "gpt-6.1-terra": 5
+      },
+      "prompt": 9350,
+      "cached": 8720,
+      "completion": 161,
+      "cost": null,
+      "estimate": 0.001871,
+      "outcome": "일자 2026-11-20, 금액 12500, 결제 transfer, 끝남 ask",
+      "error": ""
+    },
+    {
+      "task": "expense",
+      "routing": "balanced",
+      "run": 1,
+      "seconds": 6.7,
+      "calls": 5,
+      "models": {
+        "gpt-6.2-sol": 5
+      },
+      "prompt": 9256,
+      "cached": 0,
+      "completion": 163,
+      "cost": null,
+      "estimate": 0.020142,
+      "outcome": "일자 2026-11-20, 금액 12500, 결제 transfer, 끝남 ask",
+      "error": ""
+    },
+    {
+      "task": "expense",
+      "routing": "balanced",
+      "run": 2,
+      "seconds": 7,
+      "calls": 5,
+      "models": {
+        "gpt-6.2-sol": 5
+      },
+      "prompt": 9256,
+      "cached": 0,
+      "completion": 159,
+      "cost": null,
+      "estimate": 0.020102,
+      "outcome": "일자 2026-11-20, 금액 12500, 결제 transfer, 끝남 ask",
+      "error": ""
+    },
+    {
+      "task": "expense",
+      "routing": "balanced",
+      "run": 3,
+      "seconds": 5.5,
+      "calls": 4,
+      "models": {
+        "gpt-6.2-sol": 4
+      },
+      "prompt": 7253,
+      "cached": 0,
+      "completion": 110,
+      "cost": null,
+      "estimate": 0.015606,
+      "outcome": "일자 2026-11-20, 금액 12500, 결제 transfer, 끝남 ask",
+      "error": ""
+    }
+  ]
+}

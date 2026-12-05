@@ -50,3 +50,19 @@ npm run eval -- --rescore 2026-12-11 --publish "주간 평가" --note-en "Weekly
 - 문제는 화면에 그린 깨끗한 서류입니다. 구겨지거나 흐린 사진은 없습니다.
 - 확인 자료는 출처가 달렸는지만 셉니다. 내용이 그 지출에 맞는지는 사람이 읽어야 합니다.
 - 마감 점검·묶음·되돌림 에이전트의 문제는 아직 없습니다.
+
+## 라우팅 우선순위와 비용
+
+모델은 Liner 라우터가 요청마다 고릅니다. 무엇을 우선해 고를지(`cost`, `balanced`, `quality`)에 따라 어느 모델이 답하고 얼마가 드는지 잽니다.
+
+```bash
+npm run eval:routing                                   # 세 우선순위 × 네 가지 일, 한 번씩 (모델을 50번쯤 부른다)
+npm run eval:routing -- --strategies cost,balanced --repeat 3 --label 2026-12-11
+npm run eval:routing -- --only close --strategies cost --show   # 결과물 전체를 찍어 사람이 읽는다
+LINER_ROUTING=balanced npm run eval -- --label balanced --set all   # 지출 평가를 다른 우선순위로
+```
+
+- 재는 일은 글만 오가는 넷입니다: 마감 점검, 되돌림 근거, 같은 거래 찾기, 사진 없는 지출. 사진이 든 요청은 우선순위와 상관없이 정해진 모델이 답합니다.
+- 값은 응답에 청구 금액이 오지 않아 요금표(`routing.ts`의 `PRICE`)로 어림합니다. 요금표가 바뀌면 그 표를 고칩니다.
+- 품질은 채점하지 않습니다. 결과물의 크기만 적으므로, 기본값을 바꾸기 전에는 `--show`로 문장을 읽어 봅니다.
+- 기본값은 `lib/liner.ts`의 `TASK_ROUTING`에 있고, 환경 변수 `LINER_ROUTING`(전체)과 `LINER_ROUTING_CLOSE` 같은 일별 값이 덮습니다.

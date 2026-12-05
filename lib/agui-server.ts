@@ -187,7 +187,7 @@ export async function handleExpenseRun(req: Request, deps?: LinerDeps): Promise<
       const known = new Set(aiFields);
       const out = await runExpenseAgent(
         { messages, record, locked, evidence, history, categories, sources: snapshot.sources, searches: snapshot.searches, asks: snapshot.asks, canAsk },
-        deps ?? defaultDeps(),
+        deps ?? defaultDeps("expense"),
         {
           ...hooks,
           onRecord(applied: RecordValues) {
@@ -247,7 +247,7 @@ export async function handleCloseRun(req: Request, deps?: LinerDeps): Promise<Re
     input,
     async (emit) => {
       emit({ type: EventType.STATE_SNAPSHOT, snapshot: { project, records, briefing: "", requests: [] } });
-      const out = await runCloseAgent({ project, records, messages }, deps ?? defaultDeps(), {
+      const out = await runCloseAgent({ project, records, messages }, deps ?? defaultDeps("close"), {
         ...eventHooks(emit),
         onRequest: () => {},
       });
@@ -280,7 +280,7 @@ export async function handleGroupRun(req: Request, deps?: LinerDeps): Promise<Re
     input,
     async (emit) => {
       emit({ type: EventType.STATE_SNAPSHOT, snapshot: { documents, groups: [], note: "" } });
-      const out = await runGroupAgent({ documents, messages }, deps ?? defaultDeps(), eventHooks(emit));
+      const out = await runGroupAgent({ documents, messages }, deps ?? defaultDeps("group"), eventHooks(emit));
       emit({ type: EventType.STATE_DELTA, delta: [{ op: "replace", path: "/groups", value: out.groups }, { op: "replace", path: "/note", value: out.note }] });
       const messageId = `group-${input.runId}`;
       emit({ type: EventType.TEXT_MESSAGE_START, messageId, role: "assistant" });
@@ -320,7 +320,7 @@ export async function handleReturnRun(req: Request, deps?: LinerDeps): Promise<R
     input,
     async (emit) => {
       emit({ type: EventType.STATE_SNAPSHOT, snapshot: { reason, record, grounds: [], sources: [] } });
-      const out = await runReturnAgent({ reason, record, context, messages: [{ role: "user", content: returnKickoffText(reason, record, context) }] }, deps ?? defaultDeps(), eventHooks(emit));
+      const out = await runReturnAgent({ reason, record, context, messages: [{ role: "user", content: returnKickoffText(reason, record, context) }] }, deps ?? defaultDeps("return"), eventHooks(emit));
       emit({ type: EventType.STATE_DELTA, delta: [{ op: "replace", path: "/grounds", value: out.grounds }, { op: "replace", path: "/sources", value: out.sources }] });
       return { result: { status: "done", grounds: out.grounds.length } };
     },

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { chatWithTools, LinerError, MODEL_URL, SEARCH_URL, searchWeb, type LinerDeps } from "@/lib/liner";
+import { chatWithTools, defaultDeps, isRouter, LinerError, MODEL_URL, routingFor, SEARCH_URL, searchWeb, TASK_ROUTING, type LinerDeps, type LinerUsage } from "@/lib/liner";
 import { normalizeAmount } from "@/lib/draft";
 import { toSources } from "@/lib/guidelines";
 import { contentSecurityPolicy, originOf, securityHeaders } from "@/lib/security-headers";
@@ -41,6 +41,42 @@ describe("Liner 호출", () => {
     expect((calls[0].init.headers as any).Authorization).toBe(`Bearer ${KEY}`);
     expect(calls[0].body).toMatchObject({ model: "liner-gpt-router", tool_choice: "required" });
     expect(calls[0].body.tools).toHaveLength(1);
+  });
+  it("라우팅 우선순위: 라우터 모델에만 routing_strategy를 보내고, 정하지 않았으면 보내지 않는다", async () => {
+    const plain = deps(() => toolTurn());
+    await chat(plain.d);
+    expect(plain.calls[0].body).not.toHaveProperty("routing_strategy");
+    const cost = deps(() => toolTurn(), { routing: "cost" });
+    await chat(cost.d);
+    expect(cost.calls[0].body.routing_strategy).toBe("cost");
+    // 고정 모델은 이 값을 400으로 거절하므로 보내지 않는다
+    const mark = deps(() => toolTurn(), { routing: "cost", model: "liner-mark" });
+    await chat(mark.d);
+    expect(mark.calls[0].body).not.toHaveProperty("routing_strategy");
+    expect(["liner-gpt-router", "liner-claude-router-1.1", "liner-gemini-router"].every(isRouter)).toBe(true);
+    expect(["liner-mark", "liner-mark-1.3", "gpt-6-luna", ""].some(isRouter)).toBe(false);
+  });
+  it("라우팅 우선순위: 일별 환경 변수 → 전체 환경 변수 → 코드의 기본값 순으로 정하고, 모르는 값은 버린다", () => {
+    expect(routingFor("close", {})).toBe(TASK_ROUTING.close);
+    expect(routingFor("close", { LINER_ROUTING: "quality" })).toBe("quality");
+    expect(routingFor("close", { LINER_ROUTING: "quality", LINER_ROUTING_CLOSE: "balanced" })).toBe("balanced");
+    expect(routingFor("expense", { LINER_ROUTING_CLOSE: "balanced", LINER_ROUTING: "cheap" })).toBe(TASK_ROUTING.expense);
+    expect(routingFor(undefined, {})).toBeUndefined();
+    expect(routingFor(undefined, { LINER_ROUTING: "cost" })).toBe("cost");
+    expect(defaultDeps("return").routing).toBe(routingFor("return"));
+  });
+  it("사용량: 답한 모델과 토큰 수를 호출마다 알리고, 청구 금액이 없으면 null이다", async () => {
+    const seen: LinerUsage[] = [];
+    const body = { model: "gpt-6-luna", usage: { prompt_tokens: 1200, completion_tokens: 80, prompt_tokens_details: { cached_tokens: 1024 } }, choices: [{ message: { tool_calls: [] } }] };
+    const { d } = deps(() => jsonRes(body), { onUsage: (u) => seen.push(u) });
+    await chat(d);
+    expect(seen).toEqual([{ model: "gpt-6-luna", promptTokens: 1200, cachedTokens: 1024, completionTokens: 80, cost: null }]);
+    const paid = deps(() => jsonRes({ ...body, usage: { ...body.usage, cost: 0.00012 } }), { onUsage: (u) => seen.push(u) });
+    await chat(paid.d);
+    expect(seen[1].cost).toBe(0.00012);
+    const bare = deps(() => toolTurn(), { onUsage: (u) => seen.push(u) });
+    await chat(bare.d);
+    expect(seen[2]).toEqual({ model: "", promptTokens: 0, cachedTokens: 0, completionTokens: 0, cost: null });
   });
   it("T-23 Search API: x-api-key 헤더, include_knowledge false, 결과 수 지정", async () => {
     const { d, calls } = deps(() => jsonRes({ results: [{ title: "a", url: "https://example.org/a" }] }));
