@@ -170,6 +170,7 @@ export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
             <span className="lp-hide-sm"><Button label={t.nav.how} variant="ghost" size="sm" href="#how" /></span>
             <span className="lp-hide-xs"><Button label={t.nav.guide} variant="ghost" size="sm" href={guide} /></span>
             <span className="lp-hide-sm"><Button label={t.nav.tech} variant="ghost" size="sm" href="#tech" /></span>
+            <span className="lp-hide-sm"><Button label={t.nav.faq} variant="ghost" size="sm" href="#faq" /></span>
             <span className="lp-hide-xs"><Button label={t.nav.waitlist} variant="ghost" size="sm" href="#waitlist" /></span>
             <LangSwitch locale={locale} path="/" label={t.langLabel} compact />
             <Button label={t.nav.cta} variant="primary" size="sm" href="/app" />
@@ -377,6 +378,24 @@ export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
               <p className="lp-sub">{t.mission.sub}</p>
             </div>
             <ul className="lp-list">{t.mission.items.map((it) => <li key={it}>{it}</li>)}</ul>
+          </div>
+        </section>
+
+        <section id="faq" data-testid="faq">
+          <div className="lp-wrap">
+            <div className="lp-head">
+              <p className="lp-eyebrow">{t.faq.eyebrow}</p>
+              <h2>{t.faq.title}</h2>
+              <p className="lp-sub">{t.faq.sub}</p>
+            </div>
+            <div className="lp-faq">
+              {t.faq.items.map(([q, a]) => (
+                <details key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
           </div>
         </section>
 

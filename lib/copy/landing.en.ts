@@ -11,7 +11,7 @@ export const landingEn: LandingCopy = {
   beta: "Beta",
   langLabel: "Language",
   appNotice: "The app, the demo video and the screenshots on this page are in Korean for now.",
-  nav: { demo: "Demo video", how: "How it works", guide: "User guide", tech: "Technology", waitlist: "Launch updates", cta: "Try it now" },
+  nav: { demo: "Demo video", how: "How it works", guide: "User guide", tech: "Technology", faq: "FAQ", waitlist: "Launch updates", cta: "Try it now" },
   hero: {
     eyebrow: "A settlement agent for small groups · Beta",
     title: "When the event is over, just upload the receipts",
@@ -275,6 +275,26 @@ export const landingEn: LandingCopy = {
       "Records and photos belong to the group. They are not used for ads or handed to anyone else.",
       "The source is public, so anyone can inspect it and adapt it.",
     ],
+  },
+  faq: {
+    eyebrow: "FAQ",
+    title: "Questions people ask before trying it",
+    sub: "Select a question to open its answer. We list what it can do and what it cannot do yet.",
+    /** [question, answer] */
+    items: [
+      ["What happens if the AI misreads a receipt?", "Everything the agent fills in is a draft. Fields filled by AI are marked, and nothing is saved until a person reviews it and selects Confirm. The agent never approves, decides reimbursements, sends money or sends messages."],
+      ["Does personal information on a receipt go to the AI?", "It is hidden on your device before anything is sent. Only the photo with your mask boxes is sent, and names and numbers in your memo are replaced with placeholders and restored in the answer. The original photo is never sent to the AI. Text inside a photo cannot be removed automatically, so please mask names and card numbers yourself."],
+      ["There is no login. Can other people see our records?", "Records are stored on your own device. In a shared space they are encrypted on the device before upload, and the key lives only in the invite link, so the server cannot read them. Anyone with the invite link can join, so share it only with your group, and add a passphrase to the space if you are worried. Role limits (submitter, approver) are a screen-level agreement."],
+      ["Can we tell if a record is changed later?", "Each time a record is added, edited or approved, the device signs it and appends it to a ledger. The settlement report carries a fingerprint that changes if any record changes. It does not prove that the content is true or that the signer is who they say they are."],
+      ["How is this different from a receipt scanner?", "Reading the date and amount is only the start. The agent asks only what it cannot know, searches public guidance and attaches what to check with sources, groups documents from the same purchase, and finds what is missing before closing and drafts the requests. Approval, the settlement report and sharing with sponsors follow from there."],
+      ["Does it cost anything?", "It is free and needs no sign-up. The operator pays for the agent, so there is a call limit per address and for the whole service. Past the limit you can keep going with manual entry."],
+      ["How do we know the agent does its job?", "We have it solve problems built from fictional receipts and memos, and score intent awareness and tool use with a rubric. The score, the criteria and the limits are in the Agent evaluation section of this page, including the fact that the data is fictional and the score varies a little between runs."],
+      ["Can we still use it if the agent stops or the network is slow?", "Select Continue with manual entry to finish the record without the agent. Records, approval, the settlement report and sharing all run on your device."],
+      ["What happens to our records if a phone is lost or replaced?", "If you used a shared space, the records remain on the other members' devices and you can join again from a new device with the invite link. If you used it alone, restore from the file you saved with Export backup in Settings. The operator does not hold your records and cannot restore them for you."],
+      ["Can we submit the settlement report to a funder as is? Is this accounting advice?", "The report is a document built from the records you entered, and your group decides where to submit it and with what effect. The agent's guidance is not legal, accounting or tax advice and does not judge compliance. Please check settlement rules with your funder or a professional."],
+      ["Can we upload PDFs or many receipts at once?", "PDFs are read page by page as images. After an event, Upload several receipts takes up to 30 at a time, and the agent turns them into drafts without asking questions."],
+      ["Can we connect it to our service or run it ourselves?", "The agent is open as a public API that follows the AG-UI standard, and there is a command-line tool that works without a screen. The source code is published under GPL-3.0, so you can run it on your own server with your own Liner key. See the developer guide."],
+    ] as [string, string][],
   },
   waitlist: {
     eyebrow: "Launch updates",
