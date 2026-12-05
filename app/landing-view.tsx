@@ -192,6 +192,11 @@ export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
               </div>
               <p className="lp-note">{t.hero.note[0]}<strong>{t.hero.note[1]}</strong>{t.hero.note[2]}</p>
               {t.appNotice ? <p className="lp-note lp-notice" data-testid="app-notice">{t.appNotice}</p> : null}
+              {/* 큰 화면에서 보다가 휴대폰으로 옮겨 갈 때 쓰는 QR 코드. 휴대폰 폭에서는 숨긴다. 그림은 public/qr-app.svg */}
+              <div className="lp-qr" data-testid="qr">
+                <img src="/qr-app.svg" alt={t.hero.qr.alt} width={112} height={112} />
+                <p><strong>{t.hero.qr.title}</strong><span>{t.hero.qr.caption}</span></p>
+              </div>
             </div>
             <Phone src="3-agent" alt={t.hero.shotAlt} />
           </div>

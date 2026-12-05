@@ -20,6 +20,7 @@ export const landingEn: LandingCopy = {
     ctaGuide: "Read the user guide",
     ctaWaitlist: "Get launch updates",
     note: ["No sign-up and nothing to install. Look around with sample data first. ", "This is still a beta (a test version before the official launch),", " so features and screens may change. Back up important records from Settings."],
+    qr: { title: "Open it on your phone", caption: "Point your camera at the QR code to open the Open Receipt app. The address is open-receipt.org/app.", alt: "QR code for the Open Receipt app address (open-receipt.org/app)" },
     shotAlt: "The agent reads a receipt, fills in the record, and asks only about what it cannot tell from the photo.",
   },
   demo: {

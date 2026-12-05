@@ -22,3 +22,15 @@ test("자주 묻는 질문: 질문을 누르면 답이 펼쳐지고, 다시 누�
   await page.getByTestId("faq").locator("summary").first().click();
   await expect(page.getByTestId("faq").locator("details p").first()).toBeVisible();
 });
+
+test("QR 코드: 넓은 화면의 소개 페이지에 앱으로 가는 QR 코드가 보이고, 휴대폰 폭에서는 숨는다", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const qr = page.getByTestId("qr");
+  await expect(qr).toBeVisible();
+  await expect(qr.getByRole("img")).toHaveAttribute("alt", landingKo.hero.qr.alt);
+  expect((await page.request.head("/qr-app.svg")).status()).toBe(200);
+  expect(await qr.getByRole("img").evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(qr).toBeHidden();
+});

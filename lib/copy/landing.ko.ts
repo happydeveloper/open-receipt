@@ -26,6 +26,7 @@ export const landingKo = {
     ctaWaitlist: "출시 알림 받기",
     /** [앞 문장, 굵게 보일 말, 뒤 문장] */
     note: ["가입도 설치도 필요 없습니다. 가상 자료로 먼저 둘러보세요. ", "아직 베타(정식 출시 전 시험 버전)라", " 기능과 화면이 바뀔 수 있습니다. 중요한 기록은 설정에서 백업해 두세요."] as [string, string, string],
+    qr: { title: "휴대폰으로 바로 열기", caption: "카메라로 QR 코드를 비추면 열린영수증 앱이 열립니다. 주소는 open-receipt.org/app 입니다.", alt: "열린영수증 앱 주소(open-receipt.org/app)로 가는 QR 코드" },
     shotAlt: "에이전트가 영수증을 읽어 기록을 채우고, 모르는 것만 질문하는 화면",
   },
   demo: {
