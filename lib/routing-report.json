@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-05",
+  "repeat": 3,
+  "source": "evals/results/routing-cost-vs-balanced.json",
+  "rows": [
+    { "task": "close", "balanced": [0.0061, 0.0061], "cost": [0.0006, 0.0037], "balancedModels": ["gpt-6.2-sol", "gpt-6-luna"], "costModels": ["gpt-6-luna", "gpt-6.1-terra"] },
+    { "task": "return", "balanced": [0.0102, 0.0111], "cost": [0.0004, 0.0006], "balancedModels": ["gpt-6.2-sol"], "costModels": ["gpt-6-luna"] },
+    { "task": "group", "balanced": [0.0071, 0.0075], "cost": [0.0004, 0.0004], "balancedModels": ["gpt-6.2-sol"], "costModels": ["gpt-6-luna"] },
+    { "task": "expense", "balanced": [0.0156, 0.0201], "cost": [0.0018, 0.002], "balancedModels": ["gpt-6.2-sol"], "costModels": ["gpt-6.1-terra"] }
+  ]
+}

@@ -63,6 +63,38 @@
         "seconds": 20.8
       },
       "noteEn": "After cutting needless questions and wasted calls, and telling the agent today's date"
+    },
+    {
+      "date": "2026-12-05",
+      "note": "모델 라우터를 비용 우선으로 바꾼 뒤",
+      "model": "liner-gpt-router",
+      "cases": 18,
+      "total": 97.5,
+      "intent": 98.7,
+      "tools": 100,
+      "rubric": {
+        "read": [
+          82,
+          82
+        ],
+        "final": [
+          134,
+          134
+        ],
+        "guessed": 0,
+        "overAsked": 2,
+        "finished": 18,
+        "noSpin": 18,
+        "grounded": 18,
+        "askedOnce": 18,
+        "humanTouches": [
+          26,
+          134
+        ],
+        "modelCalls": 8.2,
+        "seconds": 20.1
+      },
+      "noteEn": "After switching the model router to cost-first"
     }
   ]
 }

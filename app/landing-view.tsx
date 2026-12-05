@@ -11,6 +11,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { useEffect } from "react";
 import type { LandingCopy } from "@/lib/copy/landing.ko";
 import evalReport from "@/lib/eval-report.json";
+import routingReport from "@/lib/routing-report.json";
 import { fill, localePath, type Locale } from "@/lib/i18n";
 import "./landing.css";
 import { LangSwitch, useHtmlLang } from "./lang-switch";
@@ -99,6 +100,51 @@ function EvalSection({ locale, t }: { locale: Locale; t: LandingCopy["evals"] })
             </tbody>
           </table>
         </div>
+        <h3 style={{ marginTop: "var(--spacing-10)", marginBottom: "var(--spacing-3)" }}>{t.limitsTitle}</h3>
+        <ul className="lp-list">{t.limits.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+    </section>
+  );
+}
+
+/** Liner API의 무엇을 쓰는지와, 라우팅 우선순위를 어떻게 쟀는지. 값은 lib/routing-report.json(evals/routing.ts의 결과를 간추린 것)에서 온다. */
+function LinerSection({ t }: { t: LandingCopy["liner"] }) {
+  const history = evalReport.history;
+  const now = history[history.length - 1], before = history[history.length - 2];
+  const money = ([lo, hi]: number[]) => (lo === hi ? `$${lo.toFixed(4)}` : `$${lo.toFixed(4)}~${hi.toFixed(4)}`);
+  return (
+    <section id="liner" className="lp-tint" data-testid="liner">
+      <div className="lp-wrap">
+        <div className="lp-head">
+          <p className="lp-eyebrow">{t.eyebrow}</p>
+          <h2>{t.title}</h2>
+          <p className="lp-sub">{t.sub}</p>
+        </div>
+        <h3 style={{ marginBottom: "var(--spacing-3)" }}>{t.useTitle}</h3>
+        <div className="lp-table-wrap">
+          <table className="lp-table" data-testid="liner-use">
+            <thead><tr>{t.useHead.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+            <tbody>{t.use.map(([what, where, how]) => <tr key={what}><th>{what}</th><td>{where}</td><td>{how}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div className="lp-head" style={{ marginTop: "var(--spacing-10)" }}>
+          <h3>{t.measureTitle}</h3>
+          <p className="lp-sub">{t.measureSub}</p>
+        </div>
+        <Flow items={t.measureFlow} testId="liner-measure" />
+        <h3 style={{ marginTop: "var(--spacing-10)", marginBottom: "var(--spacing-3)" }}>{fill(t.tableTitle, { date: routingReport.date, n: routingReport.repeat })}</h3>
+        <div className="lp-table-wrap">
+          <table className="lp-table" data-testid="liner-routing">
+            <thead><tr>{t.tableHead.map((h) => <th key={h}>{h}</th>)}</tr></thead>
+            <tbody>
+              {routingReport.rows.map((r) => (
+                <tr key={r.task}><th>{t.tasks[r.task as keyof typeof t.tasks]}</th><td>{money(r.balanced)}</td><td>{money(r.cost)}</td><td>{r.costModels.join(", ")}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {now && before ? <p className="lp-sub" style={{ marginTop: "var(--spacing-4)" }}>{fill(t.quality, { cases: now.cases, cost: now.total, balanced: before.total })}</p> : null}
+        <p className="lp-note" style={{ marginTop: "var(--spacing-2)" }}>{t.command}</p>
         <h3 style={{ marginTop: "var(--spacing-10)", marginBottom: "var(--spacing-3)" }}>{t.limitsTitle}</h3>
         <ul className="lp-list">{t.limits.map((x) => <li key={x}>{x}</li>)}</ul>
       </div>
@@ -251,6 +297,8 @@ export function LandingView({ locale, t }: { locale: Locale; t: LandingCopy }) {
         </section>
 
         <EvalSection locale={locale} t={t.evals} />
+
+        <LinerSection t={t.liner} />
 
         <section id="tech">
           <div className="lp-wrap">
